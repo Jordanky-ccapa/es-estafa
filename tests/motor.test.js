@@ -230,3 +230,26 @@ describe("Conjunto de evaluación externo (30 mensajes que el modelo nunca vio)"
     assert.ok(ok / EVAL.length >= 0.9, ok); assert.equal(tp, 15);
   });
 });
+
+describe("Tolerancia a fallos del modelo de lenguaje", () => {
+  const original = global.fetch;
+  test("si el primer modelo está saturado (503), usa el siguiente", async () => {
+    const llamados = [];
+    global.fetch = async (url) => {
+      llamados.push(url);
+      if (url.includes("modelo-a")) return { ok: false, status: 503, json: async () => ({ error: { message: "high demand" } }) };
+      return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: "hola" }] } }] }) };
+    };
+    const cambios = [];
+    const r = await LLM.generarConRespaldo("clave", ["modelo-a", "modelo-b"], [], {}, (m, t) => cambios.push(t + ":" + m));
+    global.fetch = original;
+    assert.equal(r.modelo, "modelo-b"); assert.equal(r.texto, "hola");
+    assert.equal(llamados.filter(u => u.includes("modelo-a")).length, 2, "reintenta una vez el primer modelo");
+    assert.deepEqual(cambios, ["reintento:modelo-a", "cambio:modelo-b"]);
+  });
+  test("una clave inválida no se reintenta", async () => {
+    global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: { message: "API key not valid" } }) });
+    await assert.rejects(LLM.generarConRespaldo("x", ["a", "b"], []), /clave no es válida/);
+    global.fetch = original;
+  });
+});

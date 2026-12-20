@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## v3.0.1 — 20/12/2026
+- **Tolerancia a fallos del modelo de lenguaje:** si Gemini responde 503 (servidores saturados), la app reintenta y luego cambia sola a otro modelo disponible con la misma clave. Muestra qué modelo respondió.
+- Mensajes de error de Gemini en español (500/502/503/504/404).
+- 2 pruebas nuevas (79 en total).
+
 ## v3.0.0 — IA híbrida con modelo de lenguaje y respuesta a víctimas
 - 🤖 **Modelo de lenguaje (Gemini)** como segunda opinión: recibe el análisis del motor clásico (*grounding*), identifica la táctica, explica en lenguaje simple, sugiere pasos y conversa con la persona. Elige automáticamente el mejor modelo disponible para la clave.
 - 🔒 **Privacidad**: antes de enviar se ocultan teléfonos, DNI, tarjetas, correos y códigos; se muestra exactamente qué se envió.

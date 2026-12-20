@@ -32,9 +32,9 @@
       if (clave.length < 20) { $("iaEstadoCon").textContent = "Pega una clave válida (copia la clave completa desde Google AI Studio)."; return; }
       $("iaConectar").disabled = true; $("iaEstadoCon").textContent = "Conectando y eligiendo el mejor modelo disponible…";
       try {
-        const modelo = LLM.elegirModelo(await LLM.listarModelos(clave));
-        if (!modelo) throw new Error("No encontré un modelo Gemini disponible para esta clave.");
-        guardarConf({ clave, modelo }, $("iaGuardar").checked);
+        const candidatos = LLM.ordenarModelos(await LLM.listarModelos(clave));
+        if (!candidatos.length) throw new Error("No encontré un modelo Gemini disponible para esta clave.");
+        guardarConf({ clave, modelo: candidatos[0], candidatos: candidatos.slice(0, 6) }, $("iaGuardar").checked);
         pintarEstadoGlobal();
         alConectar();
       } catch (e) {
@@ -50,6 +50,24 @@
     if (!b) return;
     b.textContent = conectado() ? "IA: " + conf.modelo : "IA sin conectar";
     b.classList.toggle("on", conectado());
+  }
+
+  // ---------- Llamada con reintentos y modelo de respaldo ----------
+  async function llamar(contenidos, opciones, aviso) {
+    let lista = (conf.candidatos && conf.candidatos.length) ? conf.candidatos : [conf.modelo];
+    try {
+      const r = await LLM.generarConRespaldo(conf.clave, lista, contenidos, opciones, (m, tipo) => aviso && aviso(tipo === "reintento" ? "Gemini está saturado; reintentando…" : `Probando con otro modelo: ${m}…`));
+      return r;
+    } catch (e) {
+      // Configuraciones antiguas sin lista de respaldo: pedir la lista una vez y reintentar.
+      if (lista.length === 1 && [429, 500, 502, 503, 504, 404].includes(e.status)) {
+        conf.candidatos = LLM.ordenarModelos(await LLM.listarModelos(conf.clave)).slice(0, 6);
+        try { if (localStorage.getItem(CLAVE_LS)) localStorage.setItem(CLAVE_LS, JSON.stringify(conf)); } catch (x) { }
+        const resto = conf.candidatos.filter(m => m !== lista[0]);
+        return LLM.generarConRespaldo(conf.clave, resto.length ? resto : conf.candidatos, contenidos, opciones, (m) => aviso && aviso(`Probando con otro modelo: ${m}…`));
+      }
+      throw e;
+    }
   }
 
   // ---------- Segunda opinión + conversación ----------
@@ -71,8 +89,12 @@
     const prompt = LLM.promptAnalisis(red, det.r, tipo);
     cuerpo.innerHTML = `<div class="iaCargando"><span class="giro"></span>El modelo de lenguaje está analizando el mensaje…</div>`;
     try {
-      let crudo = cache.get(prompt);
-      if (!crudo) { crudo = await LLM.generar(conf.clave, conf.modelo, [{ role: "user", parts: [{ text: prompt }] }], { json: true, temperatura: 0.1 }); cache.set(prompt, crudo); }
+      let crudo = cache.get(prompt), usado = conf.modelo;
+      if (!crudo) {
+        const aviso = t => { const c = document.querySelector("#iaCuerpo .iaCargando"); if (c && mio === turno) c.lastChild.textContent = t; };
+        const r = await llamar([{ role: "user", parts: [{ text: prompt }] }], { json: true, temperatura: 0.1 }, aviso);
+        crudo = r.texto; usado = r.modelo; cache.set(prompt, crudo);
+      }
       if (mio !== turno) return;
       const a = LLM.normalizarAnalisis(LLM.extraerJSON(crudo));
       if (!a) throw new Error("No pude entender la respuesta del modelo.");
@@ -89,7 +111,7 @@
         <p class="iaExp">${fmt(a.explicacion)}</p>
         ${a.pasos.length ? `<ol class="iaPasos">${a.pasos.map(p => `<li>${fmt(p)}</li>`).join("")}</ol>` : ""}
         <div class="iaAcuerdo ${ok ? "si" : "no"}">${ok ? "✓ Coincide con el modelo de aprendizaje automático (K-NN + reglas)." : "⚠ No coincide con el modelo de aprendizaje automático. Cuando dos modelos no coinciden, lo más seguro es verificar por otro medio."}</div>
-        <details class="iaDet"><summary>Lo que se envió al modelo (datos ocultos: ${esc(resumenCambios)})</summary><div class="dato">${esc(red)}</div><p class="mini">Modelo: ${esc(conf.modelo)} · <a href="#" id="iaDesc">Desconectar IA</a></p></details>
+        <details class="iaDet"><summary>Lo que se envió al modelo (datos ocultos: ${esc(resumenCambios)})</summary><div class="dato">${esc(red)}</div><p class="mini">Modelo: ${esc(usado)} · <a href="#" id="iaDesc">Desconectar IA</a></p></details>
         <div class="iaChat" id="iaChat"></div>
         <div class="chips" id="iaRapidas">${rapidas(det.r).map(q => `<button class="chip">${esc(q)}</button>`).join("")}</div>
         <div class="iaEntrada"><input type="text" id="iaPregunta" placeholder="Pregúntale algo sobre este mensaje…" autocomplete="off"><button class="btn primario" id="iaEnviar" aria-label="Enviar">Enviar</button></div>`;
@@ -121,7 +143,7 @@
     $("iaEnviar").disabled = true;
     historial.push({ role: "user", parts: [{ text: qRed + "\n\n(Responde en texto simple, sin JSON, en máximo 120 palabras.)" }] });
     try {
-      const resp = await LLM.generar(conf.clave, conf.modelo, historial, { temperatura: 0.4 });
+      const resp = (await llamar(historial, { temperatura: 0.4 })).texto;
       historial.push({ role: "model", parts: [{ text: resp }] });
       $("iaPend").outerHTML = `<div class="burb ia">${fmt(resp)}</div>`;
     } catch (e) {
@@ -172,7 +194,7 @@
     $("evalBtn").disabled = true; $("evalBtn").textContent = "Consultando al modelo de lenguaje…";
     try {
       const msgs = EVAL.map(([t]) => LLM.redactar(t).texto);
-      const crudo = await LLM.generar(conf.clave, conf.modelo, [{ role: "user", parts: [{ text: LLM.promptEvaluacion(msgs) }] }], { json: true, temperatura: 0 });
+      const crudo = (await llamar([{ role: "user", parts: [{ text: LLM.promptEvaluacion(msgs) }] }], { json: true, temperatura: 0 }, t => { $("evalBtn").textContent = t; })).texto;
       const arr = LLM.extraerJSON(crudo);
       if (!Array.isArray(arr) || arr.length !== EVAL.length) throw new Error("La respuesta no tuvo " + EVAL.length + " resultados.");
       pintarTablaEval(arr.map(x => +x === 1 ? 1 : 0));
@@ -191,5 +213,5 @@
     $("iaChip").onclick = () => { $("como").scrollIntoView({ behavior: "smooth" }); };
     pintarEval();
   });
-  window.__ia = { conectado: () => conectado(), conf: () => conf, generar: (contenidos, op) => LLM.generar(conf.clave, conf.modelo, contenidos, op), formConexion };
+  window.__ia = { conectado: () => conectado(), conf: () => conf, generar: async (contenidos, op) => (await llamar(contenidos, op)).texto, formConexion };
 })();

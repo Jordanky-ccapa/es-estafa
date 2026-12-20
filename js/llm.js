@@ -28,15 +28,16 @@
 
   // ---------- 2. Elegir automáticamente un modelo disponible ----------
   // Preferimos modelos estables y económicos («flash-lite», luego «flash»), en su versión más nueva.
-  function elegirModelo(modelos) {
+  function ordenarModelos(modelos) {
     const ok = modelos.filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
       .map(m => m.name.replace(/^models\//, ""))
       .filter(n => /gemini/.test(n) && !/(tts|image|embed|live|audio|vision|aqa|learnlm|robotics|computer|native)/.test(n));
     const version = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
     const puntaje = n => (/flash-lite/.test(n) ? 3 : /flash/.test(n) ? 2 : /pro/.test(n) ? 1 : 0) * 100
       + version(n) * 10 - (/(preview|exp|experimental)/.test(n) ? 50 : 0) - (/-\d{3,}$/.test(n) ? 1 : 0) + (/latest/.test(n) ? 0.5 : 0);
-    return ok.sort((a, b) => puntaje(b) - puntaje(a))[0] || null;
+    return ok.sort((a, b) => puntaje(b) - puntaje(a));
   }
+  const elegirModelo = modelos => ordenarModelos(modelos)[0] || null;
 
   // ---------- 3. Instrucciones del sistema (prompt engineering) ----------
   const SISTEMA = [
@@ -126,13 +127,37 @@
   async function errorAPI(r) {
     let msg = "";
     try { msg = ((await r.json()).error || {}).message || ""; } catch (e) { }
-    if (r.status === 400 && /key/i.test(msg)) return new Error("La clave no es válida. Revísala en Google AI Studio.");
-    if (r.status === 403) return new Error("La clave no tiene permiso para usar Gemini.");
-    if (r.status === 429) return new Error("Se alcanzó el límite gratuito de consultas. Espera un momento o inténtalo mañana.");
-    return new Error(`Error ${r.status} del servicio de Gemini${msg ? ": " + msg.slice(0, 120) : ""}.`);
+    const e = (texto) => Object.assign(new Error(texto), { status: r.status });
+    if (r.status === 400 && /key/i.test(msg)) return e("La clave no es válida. Revísala en Google AI Studio.");
+    if (r.status === 401 || r.status === 403) return e("La clave no tiene permiso para usar Gemini.");
+    if (r.status === 429) return e("Se alcanzó el límite gratuito de consultas. Espera un momento o inténtalo mañana.");
+    if (r.status === 503 || r.status === 500 || r.status === 502 || r.status === 504) return e("Los servidores de Gemini están saturados en este momento. Inténtalo en unos minutos.");
+    if (r.status === 404) return e("Ese modelo ya no está disponible.");
+    return e(`Error ${r.status} del servicio de Gemini${msg ? ": " + msg.slice(0, 120) : ""}.`);
   }
 
-  const LLM = { redactar, elegirModelo, SISTEMA, contextoAnalisis, promptAnalisis, promptEvaluacion, extraerJSON, normalizarAnalisis, coinciden, listarModelos, generar };
+  // Reintenta ante saturación y, si sigue fallando, prueba con el siguiente modelo disponible (tolerancia a fallos).
+  const TEMPORALES = [429, 500, 502, 503, 504, 404];
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  async function generarConRespaldo(clave, modelos, contenidos, opciones = {}, alCambiar = () => { }) {
+    let ultimoError = null;
+    for (let i = 0; i < Math.min(modelos.length, 4); i++) {
+      for (let intento = 0; intento < (i === 0 ? 2 : 1); intento++) {
+        try {
+          const texto = await generar(clave, modelos[i], contenidos, opciones);
+          return { texto, modelo: modelos[i] };
+        } catch (err) {
+          ultimoError = err;
+          if (!TEMPORALES.includes(err.status)) throw err;
+          if (intento === 0 && i === 0 && err.status !== 404) { alCambiar(modelos[i], "reintento"); await espera(1500); }
+        }
+      }
+      if (i + 1 < modelos.length) alCambiar(modelos[i + 1], "cambio");
+    }
+    throw ultimoError;
+  }
+
+  const LLM = { redactar, elegirModelo, ordenarModelos, generarConRespaldo, SISTEMA, contextoAnalisis, promptAnalisis, promptEvaluacion, extraerJSON, normalizarAnalisis, coinciden, listarModelos, generar };
   if (typeof module !== "undefined" && module.exports) module.exports = LLM;
   else raiz.LLM = LLM;
 })(typeof globalThis !== "undefined" ? globalThis : this);

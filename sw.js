@@ -2,7 +2,7 @@
  *  - Código y datos (html, js, json): primero la red, para tener siempre la última versión; si no hay internet, la copia guardada.
  *  - Archivos pesados que no cambian (lib/, lang/, fonts/, icons/): primero la copia guardada.
  */
-const VERSION = "es-estafa-v3.0.0";
+const VERSION = "es-estafa-v3.0.1";
 const ESENCIALES = [
   "./", "index.html", "js/motor.js", "js/app.js", "js/prueba.js", "js/llm.js", "js/asistente.js", "js/respuesta.js", "datos/evaluacion.json", "datos/mensajes.json", "datos/reglas.json",
   "lib/jsQR.js", "lib/tesseract.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
