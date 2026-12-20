@@ -218,7 +218,7 @@
     return { knn: metricas(m.knn), agente: metricas(m.agente), errores };
   }
 
-  const Motor = { version: "3.0.0", limpiar, esComprobante, tramosSospechosos, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
+  const Motor = { version: "3.0.1", limpiar, esComprobante, tramosSospechosos, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
   else raiz.Motor = Motor;
 })(typeof globalThis !== "undefined" ? globalThis : this);
