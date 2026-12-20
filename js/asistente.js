@@ -19,9 +19,9 @@
     cont.innerHTML = `
       <div class="iaConex">
         <p>Conecta un <b>modelo de lenguaje</b> (Gemini de Google) para tener una segunda opinión, conversar sobre el mensaje y redactar documentos. Es gratis: crea tu clave en
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (botón «Create API key») y pégala aquí.</p>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (botón «Crear clave de API») y pégala aquí.</p>
         <label class="etiqueta" for="iaClave" style="font-size:15px">Clave de API de Gemini</label>
-        <input type="password" id="iaClave" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        <input type="password" id="iaClave" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu clave (empieza con AQ. o AIza)">
         <label class="pCheck" style="font-size:14px"><input type="checkbox" id="iaGuardar" checked> Recordarla en este dispositivo</label>
         <div class="fila" style="margin-top:6px"><button class="btn primario" id="iaConectar">Conectar</button></div>
         <p class="mini" id="iaEstadoCon"></p>
@@ -29,7 +29,7 @@
       </div>`;
     $("iaConectar").onclick = async () => {
       const clave = $("iaClave").value.trim();
-      if (clave.length < 20) { $("iaEstadoCon").textContent = "Pega una clave válida (empieza con «AIza»)."; return; }
+      if (clave.length < 20) { $("iaEstadoCon").textContent = "Pega una clave válida (copia la clave completa desde Google AI Studio)."; return; }
       $("iaConectar").disabled = true; $("iaEstadoCon").textContent = "Conectando y eligiendo el mejor modelo disponible…";
       try {
         const modelo = LLM.elegirModelo(await LLM.listarModelos(clave));
