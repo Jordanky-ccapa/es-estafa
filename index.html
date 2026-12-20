@@ -203,6 +203,8 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 .veredicto{--c:var(--verde);--f:var(--verde-f);--p:0;background:#fff;border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px;border-top:6px solid var(--c)}
 .veredicto.ROJO{--c:var(--rojo);--f:var(--rojo-f)}
 .veredicto.AMARILLO{--c:var(--ambar);--f:var(--ambar-f)}
+.veredicto.INFO{--c:var(--acento);--f:var(--acento-f);--p:1}
+.veredicto.INFO .anillo b{font-size:30px}
 .v-top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
 .anillo{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1turn),var(--f) 0);display:grid;place-items:center;transition:background .6s}
 .anillo div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1}

@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## v2.3.0 — Corrección encontrada en una prueba real
+- 🐞 **Falso positivo corregido:** al subir capturas de comprobantes reales de Yape, la app decía «Probable ESTAFA», porque «CÓDIGO de seguridad» y «¡Yapeaste!» activaban las reglas de «pide código» y «pide dinero».
+- 🧾 Ahora el agente **reconoce los comprobantes de pago** y responde que una foto no prueba si un pago es real o falso, con los pasos para verificarlo en la app.
+- ✅ 5 pruebas nuevas con el texto OCR de comprobantes reales (48 en total).
+
 ## v2.2.0 — Nuevo diseño
 - 🎨 Interfaz rediseñada estilo app móvil: portada con indicadores, pestañas con íconos, anillo de riesgo animado y tarjetas de señales.
 - 🔤 Tipografía Plus Jakarta Sans incluida en el proyecto (funciona sin internet).

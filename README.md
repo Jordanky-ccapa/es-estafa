@@ -1,7 +1,7 @@
 # 🛡️ ¿Es estafa? — Escudo anti-estafas con IA
 
 [![Pruebas del motor de IA](../../actions/workflows/pruebas.yml/badge.svg)](../../actions/workflows/pruebas.yml)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-2.2.0-14213d)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-2.3.0-14213d)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2f7d4f)
 ![Privacidad](https://img.shields.io/badge/datos-100%25%20en%20el%20navegador-c0392b)
 
@@ -103,7 +103,7 @@ es-estafa/
 ├── lib/                    # Tesseract.js (OCR) y jsQR (QR), copias locales
 ├── lang/                   # Modelo de español para el OCR
 ├── icons/ · manifest.webmanifest · sw.js   # App instalable y offline (PWA)
-├── tests/motor.test.js     # 43 pruebas automáticas
+├── tests/motor.test.js     # 48 pruebas automáticas
 ├── notebook/Es_estafa_KNN.ipynb            # Respaldo en Google Colab con scikit-learn
 └── .github/workflows/pruebas.yml           # Ejecuta las pruebas en cada cambio
 ```
@@ -111,7 +111,7 @@ es-estafa/
 ## Ejecutar y probar
 
 ```bash
-npm test                    # 43 pruebas del motor (Node.js 18 o más)
+npm test                    # 48 pruebas del motor (Node.js 18 o más)
 python3 -m http.server 8000 # luego abrir http://localhost:8000
 ```
 

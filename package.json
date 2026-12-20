@@ -1,6 +1,6 @@
 {
   "name": "es-estafa",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Escudo anti-estafas con IA: analiza mensajes, capturas, enlaces y códigos QR con K-NN y reglas SI-ENTONCES, todo en el navegador.",
   "license": "MIT",
   "private": true,

@@ -35,7 +35,8 @@
   const TXT = {
     ROJO: ["Probable ESTAFA", "No respondas, no abras enlaces y no envíes dinero ni códigos.", "!"],
     AMARILLO: ["Sospechoso: ten cuidado", "Tiene señales de alerta. Verifica por otro medio antes de hacer algo.", "?"],
-    VERDE: ["No encontré señales de estafa", "Parece normal. Igual, nunca compartas claves ni códigos.", "✓"]
+    VERDE: ["No encontré señales de estafa", "Parece normal. Igual, nunca compartas claves ni códigos.", "✓"],
+    INFO: ["Esto es un comprobante de pago", "Una foto no prueba si el pago es real o falso. Verifica en TU app de Yape, Plin o tu banco.", "i"]
   };
   const TXT_ENL = {
     ROJO: ["Enlace PELIGROSO", "No lo abras ni escribas datos en esa página."],
@@ -50,21 +51,22 @@
     const base = r.tipo === "enlace" ? TXT_ENL[r.nivel] : TXT[r.nivel];
     const tit = extra.titulo || base[0], frase = extra.frase || base[1];
     $("veredicto").className = "veredicto " + r.nivel;
-    $("veredicto").style.setProperty("--p", Math.max(0.02, r.riesgo).toFixed(3));
-    $("anilloP").textContent = Math.round(r.riesgo * 100) + "%";
-    $("nivelTxt").textContent = { ROJO: "RIESGO ALTO", AMARILLO: "RIESGO MEDIO", VERDE: "RIESGO BAJO" }[r.nivel];
+    $("veredicto").style.setProperty("--p", r.nivel === "INFO" ? "1" : Math.max(0.02, r.riesgo).toFixed(3));
+    $("anilloP").textContent = r.nivel === "INFO" ? "?" : Math.round(r.riesgo * 100) + "%";
+    $("nivelTxt").textContent = { ROJO: "RIESGO ALTO", AMARILLO: "RIESGO MEDIO", VERDE: "RIESGO BAJO", INFO: "COMPROBANTE" }[r.nivel];
     $("icono").textContent = TXT[r.nivel][2];
     $("vTitulo").textContent = tit; $("vFrase").textContent = frase;
     $("barra").style.width = Math.max(4, Math.round(r.riesgo * 100)) + "%";
     const nS = r.s.filter(x => x.peso > 0).length;
-    $("vNumeros").textContent = r.tipo === "texto"
+    $("vNumeros").textContent = r.tipo === "comprobante" ? "No se calcula riesgo: un comprobante no es un mensaje y una foto no permite verificar un pago."
+      : r.tipo === "texto"
       ? `Riesgo: ${Math.round(r.riesgo * 100)} % · Parecido a estafas conocidas (K-NN): ${Math.round(r.p * 100)} % · Señales de alerta: ${nS}`
       : `Riesgo: ${Math.round(r.riesgo * 100)} % · Señales de alerta: ${nS}`;
 
     if (extra.leido) { $("cartaLeido").style.display = ""; $("tLeido").textContent = extra.tLeido || "Lo que leyó la app"; $("leido").textContent = extra.leido; }
     else $("cartaLeido").style.display = "none";
 
-    const pos = r.s.filter(x => x.peso > 0), neg = r.s.filter(x => x.peso < 0);
+    const pos = r.s.filter(x => x.peso > 0), neg = r.s.filter(x => x.peso < 0 || x.id === "comprobante");
     $("senales").innerHTML = (pos.length || neg.length)
       ? pos.map(x => `<li class="mal"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("") + neg.map(x => `<li class="bien"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("")
       : `<li class="bien">No encontré señales típicas de estafa.</li>`;
@@ -73,6 +75,10 @@
     if (r.nivel === "ROJO") cons.push("Bloquea el número y repórtalo como spam en WhatsApp.", "Avisa a tu familia, sobre todo a los adultos mayores, de esta modalidad.");
     if (r.nivel === "AMARILLO") cons.push("Confirma con la persona o entidad usando un número que tú ya conocías.");
     if (r.nivel === "VERDE") cons.push("Si algo te parece raro, consulta con alguien de confianza antes de actuar.");
+    if (r.nivel === "INFO") cons.push("¿Te pagaron? Abre TU app y busca el movimiento: si no aparece ahí, no te pagaron.",
+      "No entregues el producto solo por ver una captura o la pantalla del cliente.",
+      "Si el cliente se apura o se molesta porque verificas, es una señal de alerta.",
+      "¿Lo enviaste tú? Ese comprobante es tuyo: no compartas el código de seguridad ni tus datos con desconocidos.");
     $("consejos").innerHTML = cons.map(c => `<li>${esc(c)}</li>`).join("");
 
     if (r.sims) {
@@ -82,7 +88,7 @@
     } else $("cartaVecinos").style.display = "none";
 
     textoAlerta = `${tit}. ${frase}` + (pos.length ? " Señales: " + pos.map(x => x.nombre).join("; ") + "." : "");
-    const compartir = r.nivel === "VERDE" ? "Revisé un mensaje con «¿Es estafa?» y no encontró señales de estafa."
+    const compartir = r.nivel === "INFO" ? "Consejo: un comprobante de Yape en foto no prueba nada. Verifica siempre el pago en tu propia app." : r.nivel === "VERDE" ? "Revisé un mensaje con «¿Es estafa?» y no encontró señales de estafa."
       : `⚠️ Cuidado con esta estafa. ${pos.slice(0, 3).map(x => x.nombre).join("; ")}. Nunca envíes dinero ni códigos sin verificar por otro medio.`;
     $("btnWsp").href = "https://wa.me/?text=" + encodeURIComponent(compartir);
     pintarTecnico();
@@ -97,7 +103,7 @@
   }
   function pintarTecnico() {
     const c = $("cartaTec");
-    if (!$("modoTec").checked || !ultimo) { c.hidden = true; return; }
+    if (!$("modoTec").checked || !ultimo || ultimo.r.tipo === "comprobante") { c.hidden = true; return; }
     const { r } = ultimo; let h = `<h2>Cómo decidió el agente</h2>`;
     if (r.tipo === "texto") {
       const pal = Object.entries(r.knn.vector).sort((a, b) => b[1] - a[1]).slice(0, 8);

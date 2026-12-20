@@ -110,3 +110,16 @@ describe("Evaluación del modelo (validación cruzada 5 partes)", () => {
   test("el agente (K-NN + reglas) es mejor que K-NN solo", () => assert.ok(cv.agente.exactitud > cv.knn.exactitud));
   test("la matriz de confusión suma 230", () => { const a = cv.agente; assert.equal(a.tp + a.fn + a.fp + a.tn, 230); });
 });
+
+describe("Comprobantes de pago (fotos reales de Yape leídas con OCR)", () => {
+  const ocr = [
+    "¡Yapeaste!\nMaricruz Cha*\nE 02 dic. 2026 | () 05:36 p. m.\nCÓDIGO DE SEGURIDAD 4 5 5\nDATOS DE LA TRANSACCIÓN\nNro. de celular A A 768\nDestino Yape\nNro. de operación 25928455",
+    "¡Yapeaste!\n71.30\nRodel Col*\nE 19 nov. 2026 | Y) 05:13 p. m.\nCÓDIGO DE SEGURIDAD 8 85\nDATOS DE LA TRANSACCIÓN\nNro. de celular a A 560\nDestino Yape\nNro. de operación 32202885",
+    "¡Yapeaste!\nEber Mam*\nE 21 oct. 2026 | () 03:57 p. m.\nCÓDIGO DE SEGURIDAD 9 5 8\nDATOS DE LA TRANSACCIÓN\nNro. de celular Ax 143\nDestino Yape\nNro. de operación 15898958",
+  ];
+  for (const t of ocr) test("se reconoce como comprobante, no como estafa: " + t.split("\n")[1], () => assert.equal(nivel(t), "INFO"));
+  test("un aviso normal «Yapeaste S/ 15 a Juan» sigue en VERDE", () =>
+    assert.equal(nivel("Yapeaste S/ 15.00 a Juan Pérez. Si no reconoces esta operación comunícate con tu banco desde la app"), "VERDE"));
+  test("pedir devolver un yapeo «por error» sigue siendo sospechoso", () =>
+    assert.notEqual(nivel("Hola, te yapeé 100 soles por equivocación, por favor devuélvemelos a este número, te mando la captura"), "VERDE"));
+});

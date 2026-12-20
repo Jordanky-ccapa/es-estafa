@@ -131,10 +131,24 @@
     return { nombre: out["59"] || "(sin nombre)", ciudad: out["60"] || "", monto: out["54"] || "" };
   }
 
+  // ---------- 5b. ¿Es un comprobante de pago (Yape, Plin, banco)? ----------
+  // Una captura de comprobante no es un mensaje: sus palabras («código de seguridad», «yapeaste»)
+  // activarían reglas de estafa por error. Ninguna foto prueba si un pago es real, así que se deriva a verificar en la app.
+  const MARCAS_COMPROBANTE = ["yapeaste", "te yapearon", "plineaste", "te plinearon", "codigo de seguridad", "nro. de operacion", "numero de operacion",
+    "n° de operacion", "datos de la transaccion", "constancia de", "operacion exitosa", "transferencia exitosa", "pago exitoso", "destino yape"];
+  function esComprobante(texto) {
+    const t = sinTildes(texto).replace(/\s+/g, " ");
+    return MARCAS_COMPROBANTE.filter(m => t.includes(m)).length >= 2;
+  }
+
   // ---------- 6. Agente: combina percepción, modelo y reglas ----------
   function nivelDe(riesgo) { return riesgo >= UMBRAL_ROJO ? "ROJO" : riesgo >= UMBRAL_AMARILLO ? "AMARILLO" : "VERDE"; }
 
   function agenteTexto(modelo, reglas, texto) {
+    if (esComprobante(texto)) {
+      return { tipo: "comprobante", nivel: "INFO", riesgo: 0, p: 0, puntos: 0, parteSenales: 0, sims: null, knn: null,
+        s: [{ id: "comprobante", peso: 0, nombre: "Es un comprobante de pago, no un mensaje", explica: "Tiene «código de seguridad», «número de operación» o «¡Yapeaste!». Una foto no puede probar si el pago es real o falso: existen apps que fabrican comprobantes idénticos.", consejo: "" }] };
+    }
     const r = knn(modelo, texto);
     const s = senalesTexto(reglas, texto);
     const enl = extraerEnlaces(texto).map(analizarEnlace);
@@ -160,18 +174,18 @@
       const mod = entrenar(entreno);
       for (const [t, y] of prueba) {
         const r = agenteTexto(mod, reglas, t);
-        for (const [nom, pred] of [["knn", r.p >= 0.5], ["agente", r.nivel !== "VERDE"]]) {
+        for (const [nom, pred] of [["knn", r.p >= 0.5], ["agente", r.nivel === "ROJO" || r.nivel === "AMARILLO"]]) {
           const c = m[nom];
           if (y === 1) pred ? c.tp++ : c.fn++; else pred ? c.fp++ : c.tn++;
         }
-        if ((r.nivel !== "VERDE") !== (y === 1)) errores.push({ texto: t, real: y, nivel: r.nivel });
+        if ((r.nivel === "ROJO" || r.nivel === "AMARILLO") !== (y === 1)) errores.push({ texto: t, real: y, nivel: r.nivel });
       }
     }
     const metricas = c => ({ ...c, exactitud: (c.tp + c.tn) / (c.tp + c.tn + c.fp + c.fn), sensibilidad: c.tp / (c.tp + c.fn), precision: c.tp / ((c.tp + c.fp) || 1) });
     return { knn: metricas(m.knn), agente: metricas(m.agente), errores };
   }
 
-  const Motor = { version: "2.2.0", limpiar, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
+  const Motor = { version: "2.3.0", limpiar, esComprobante, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
   else raiz.Motor = Motor;
 })(typeof globalThis !== "undefined" ? globalThis : this);

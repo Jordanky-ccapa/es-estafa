@@ -1,5 +1,5 @@
 /* sw.js — Service worker: hace que la app abra sin internet (PWA). */
-const VERSION = "es-estafa-v2.2.0";
+const VERSION = "es-estafa-v2.3.0";
 const ESENCIALES = [
   "./", "index.html", "js/motor.js", "js/app.js", "datos/mensajes.json", "datos/reglas.json",
   "lib/jsQR.js", "lib/tesseract.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
