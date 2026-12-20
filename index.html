@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14213d">
+<title>¿Es estafa? — Escudo anti-estafas con IA</title>
+<meta name="claude:search" content="Herramienta web anti-estafas: la persona pega un mensaje, sube una captura, revisa un enlace o escanea un código QR, y recibe un semáforo rojo, amarillo o verde con las señales de alerta y qué hacer. Usa K-NN, reglas, OCR y lectura de QR dentro del navegador. Detector de fraude, antiphishing, verificador de enlaces y QR, con diseño de app móvil azul marino.">
+<meta name="description" content="Revisa mensajes, capturas, enlaces y códigos QR para detectar estafas. Todo se analiza en tu celular.">
+<meta name="theme-color" content="#0e1a3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -11,230 +14,320 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="¿Es estafa?">
-<title>¿Es estafa? 2.0 — Escudo anti-estafas con IA</title>
-<meta name="claude:search" content="Herramienta web anti-estafas: la persona pega un mensaje, sube una captura, revisa un enlace o escanea un código QR, y recibe un semáforo rojo, amarillo o verde con las señales de alerta y qué hacer. Usa K-NN, reglas, OCR y lectura de QR dentro del navegador. Detector de fraude, antiphishing, verificador de enlaces y QR.">
 <style>
-:root{
-  --tinta:#14213d; --tinta2:#3a4566; --papel:#f6f3ec; --carta:#ffffff; --linea:#e2ddd0;
-  --rojo:#c0392b; --rojo-f:#fbe9e6; --ambar:#b7791f; --ambar-f:#fdf3e1; --verde:#2f7d4f; --verde-f:#e7f4ec;
-  --acento:#1f4fd1;
-}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light;
+  --tinta:#0e1a3a;--tinta2:#4a5577;--tinta3:#8790ab;--papel:#eef1f7;--carta:#fff;--linea:#e3e7f0;
+  --rojo:#d7263d;--rojo-f:#fdecee;--ambar:#c98a00;--ambar-f:#fff6df;--verde:#18865a;--verde-f:#e6f5ee;
+  --acento:#2b59ff;--acento-f:#e9eeff;--sombra:0 1px 2px rgba(14,26,58,.06),0 12px 32px -12px rgba(14,26,58,.18)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
-.envoltura{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-header{display:flex;gap:14px;align-items:center;margin:6px 0 16px}
-.escudo{width:54px;height:54px;flex:none}
-h1{font-size:32px;line-height:1.1;margin:0;letter-spacing:-.5px}
-h1 small{font-size:16px;font-weight:700;background:var(--tinta);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:6px;margin-left:4px}
-.sub{margin:2px 0 0;color:var(--tinta2);font-size:16px}
-.carta{background:var(--carta);border:1px solid var(--linea);border-radius:16px;padding:18px;margin-bottom:16px}
-.pestanas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.pestanas button{font-size:15px;padding:10px 4px;border-radius:12px;border:2px solid var(--linea);background:#fff;color:var(--tinta);font-weight:700;line-height:1.2}
-.pestanas button[aria-selected=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.pestanas span{display:block;font-size:20px}
-.panel{display:none}.panel.activo{display:block}
-label{font-weight:700;display:block;margin-bottom:8px}
-textarea,input[type=text]{width:100%;border:2px solid var(--linea);border-radius:12px;padding:14px;font:inherit;color:inherit;background:#fffdf8}
-textarea{min-height:130px;resize:vertical}
-textarea:focus,input:focus{outline:none;border-color:var(--acento)}
-.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-button{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--tinta);padding:12px 18px;cursor:pointer;background:#fff;color:var(--tinta);min-height:44px}
-button.principal{background:var(--tinta);color:#fff;flex:1;min-width:190px;font-size:19px}
-button:focus-visible,.subir:focus-within{outline:3px solid var(--acento);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
-.subir{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--tinta2);border-radius:12px;padding:14px;cursor:pointer;font-weight:700;color:var(--tinta2);text-align:center}
-.subir input{position:absolute;opacity:0;width:1px;height:1px}
-.o{display:flex;align-items:center;gap:10px;color:var(--tinta2);font-size:14px;margin:12px 0}
-.o::before,.o::after{content:"";flex:1;height:1px;background:var(--linea)}
-.estado{font-size:15px;color:var(--tinta2);margin-top:8px;min-height:1em}
-.ejemplos{margin-top:14px;font-size:15px;color:var(--tinta2)}
-.chip{display:inline-block;border:1px dashed var(--tinta2);border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;background:transparent;font-weight:500;font-size:15px;min-height:0}
-.guia ol{padding-left:22px;margin:8px 0 0}.guia li{margin:8px 0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 "Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.ancho{max-width:760px;margin:0 auto;padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<div class="envoltura">
-  <header>
-    <svg class="escudo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 25 24 30 14-5 24-15 24-30V13z" fill="#14213d"/><path d="M32 18a4 4 0 0 1 4 4l-1.5 15h-5L28 22a4 4 0 0 1 4-4zm0 23a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill="#f6f3ec"/></svg>
-    <div>
-      <h1>¿Es estafa? <small>2.1</small></h1>
-      <p class="sub">Revisa mensajes, capturas, enlaces y códigos QR antes de caer. Todo se analiza en tu celular.</p>
-    </div>
-  </header>
 
 <style>
-.barraTec{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-4px 0 14px}
-.interruptor{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer;min-height:44px}
-.interruptor input{width:22px;height:22px;accent-color:var(--tinta)}
-#btnInstalar{display:none;font-size:15px;padding:8px 14px}
-.instalar-ios{display:none;font-size:15px;background:#fff;border:1px dashed var(--tinta2);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.hero{background:var(--tinta);color:#fff;padding-top:env(safe-area-inset-top);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 80% 30%,#000 0,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 80% 30%,#000 0,transparent 70%)}
+.barraTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;position:relative}
+.marca{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px}
+.marca span{font-size:12px;font-weight:600;background:rgba(255,255,255,.14);border-radius:6px;padding:2px 7px}
+.interruptor{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;color:#dfe5ff}
+.interruptor input{appearance:none;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.interruptor input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.interruptor input:checked{background:var(--acento)}
+.interruptor input:checked::after{transform:translateX(18px)}
+.interruptor input:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
+.heroCuerpo{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center;padding:22px 0 86px;position:relative}
+.hero h1{font-size:46px;line-height:1.02;margin:0 0 10px;font-weight:800;letter-spacing:-1.2px}
+.hero h1 em{font-style:normal;color:#ff6b7d}
+.hero p{margin:0;color:#c8d0ea;font-size:16.5px;max-width:30em}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.stats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 11px;font-size:13px;color:#c8d0ea}
+.stats b{color:#fff;font-size:15px;margin-right:4px}
+.radar{width:150px;height:150px}
+.radar .onda{transform-origin:75px 75px;animation:pulso 2.8s ease-out infinite;opacity:0}
+.radar .onda:nth-child(2){animation-delay:.9s}.radar .onda:nth-child(3){animation-delay:1.8s}
+@keyframes pulso{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+#btnInstalar{display:none;background:#fff;color:var(--tinta);border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+@media (max-width:560px){.heroCuerpo{grid-template-columns:minmax(0,1fr) 92px;padding-bottom:80px}.radar{width:92px;height:92px}.hero h1{font-size:38px}}
 </style>
-  <div class="barraTec">
-    <label class="interruptor"><input type="checkbox" id="modoTec"> 🔬 Modo técnico (jurado)</label>
-    <button id="btnInstalar">📲 Instalar app</button>
+<header class="hero">
+  <div class="ancho">
+    <div class="barraTop">
+      <div class="marca">
+        <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 25 24 30 14-5 24-15 24-30V13z" fill="#fff"/><path d="M28.2 20h7.6L34 38h-4z" fill="#d7263d"/><circle cx="32" cy="45" r="3.6" fill="#d7263d"/></svg>
+        ¿Es estafa? <span id="ver">v2.2</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button id="btnInstalar">Instalar app</button>
+        <label class="interruptor"><input type="checkbox" id="modoTec" aria-label="Modo técnico"> Modo técnico</label>
+      </div>
+    </div>
+    <div class="heroCuerpo">
+      <div>
+        <h1>¿Es <em>estafa</em>?<br>Revísalo antes de caer.</h1>
+        <p>Pega un mensaje, sube una captura, revisa un enlace o escanea un QR. Una IA te dice si es estafa, por qué y qué hacer.</p>
+        <div class="stats">
+          <div><b id="statExact">89,6 %</b>de aciertos</div>
+          <div><b>4</b>tipos de revisión</div>
+          <div><b>0</b>datos enviados</div>
+        </div>
+      </div>
+      <svg class="radar" viewBox="0 0 150 150" aria-hidden="true">
+        <g><circle class="onda" cx="75" cy="75" r="60" fill="none" stroke="#ff6b7d" stroke-width="2"/><circle class="onda" cx="75" cy="75" r="60" fill="none" stroke="#ff6b7d" stroke-width="2"/><circle class="onda" cx="75" cy="75" r="60" fill="none" stroke="#ff6b7d" stroke-width="2"/></g>
+        <path d="M75 22 38 36v26c0 23 15 39 37 47 22-8 37-24 37-47V36z" fill="#1b2b5c" stroke="#3a4f8f" stroke-width="2"/>
+        <path d="M75 30 45 41v21c0 19 12 32 30 39 18-7 30-20 30-39V41z" fill="#fff"/>
+        <path d="M69.5 48h11l-2.6 26h-5.8z" fill="#d7263d"/><circle cx="75" cy="84" r="5.2" fill="#d7263d"/>
+      </svg>
+    </div>
   </div>
-  <div class="instalar-ios" id="ayudaIOS">📲 <b>Instálala en tu iPhone:</b> toca <b>Compartir</b> (□↑) y luego <b>«Añadir a pantalla de inicio»</b>.</div>
-  <div class="carta">
+</header>
+
+<style>
+main{margin-top:-62px;position:relative;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.carta{background:var(--carta);border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px}
+.ios{display:none;background:var(--acento-f);color:var(--tinta);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.pestanas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--papel);border-radius:16px;padding:4px;margin-bottom:18px}
+.pestanas button{border:0;background:transparent;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--tinta2);min-height:58px;line-height:1.15}
+.pestanas button[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:0 1px 3px rgba(14,26,58,.12)}
+.pestanas button:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
+.panel{display:none}.panel.activo{display:block;animation:aparece .25s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.etiqueta{display:block;font-weight:800;font-size:17px;margin-bottom:10px}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--linea);border-radius:14px;padding:14px 15px;background:#fafbfe;font-size:16px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:124px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 4px var(--acento-f);background:#fff}
+.subir{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed #b9c2da;border-radius:14px;padding:14px;cursor:pointer;font-weight:600;color:var(--tinta2);background:#fafbfe;transition:border-color .15s,background .15s}
+.subir:hover{border-color:var(--acento);background:var(--acento-f);color:var(--tinta)}
+.subir:focus-within{outline:3px solid var(--acento);outline-offset:2px}
+.subir input{position:absolute;opacity:0;width:1px;height:1px}
+.subir.grande{padding:34px 14px;flex-direction:column;text-align:center}
+.subir.grande svg.i{width:34px;height:34px}
+.o{display:flex;align-items:center;gap:10px;color:var(--tinta3);font-size:13px;margin:12px 0}
+.o::before,.o::after{content:"";flex:1;height:1px;background:var(--linea)}
+.estado{font-size:14px;color:var(--tinta2);margin-top:8px;min-height:1.2em}
+.fila{display:flex;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.btn.primario{background:var(--tinta);color:#fff;flex:1;font-size:17px}
+.btn.primario:hover{background:#17275a}
+.btn.sec{background:var(--papel);color:var(--tinta)}
+.ejemplos{margin-top:16px}
+.ejemplos small{display:block;color:var(--tinta3);font-size:13px;margin-bottom:6px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer;font-weight:600;color:var(--tinta2);min-height:36px}
+.chip:hover{border-color:var(--acento);color:var(--acento)}
+.chip:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
+.nota{font-size:14px;color:var(--tinta2);margin:12px 0 0}
+.pasosPago{list-style:none;padding:0;margin:0;counter-reset:n}
+.pasosPago li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
+.pasosPago li:first-child{border-top:0}
+.pasosPago li::before{content:counter(n);width:34px;height:34px;border-radius:10px;background:var(--acento-f);color:var(--acento);display:grid;place-items:center;font-weight:800}
+</style>
+<main class="ancho">
+  <div class="ios" id="ayudaIOS"><b>Instálala en tu iPhone:</b> toca Compartir y luego «Añadir a pantalla de inicio».</div>
+
+  <section class="carta" aria-label="Revisar">
     <div class="pestanas" role="tablist">
-      <button role="tab" aria-selected="true" data-p="pMsg"><span>💬</span>Mensaje</button>
-      <button role="tab" aria-selected="false" data-p="pLink"><span>🔗</span>Enlace</button>
-      <button role="tab" aria-selected="false" data-p="pQR"><span>🔳</span>Código QR</button>
-      <button role="tab" aria-selected="false" data-p="pPago"><span>🧾</span>¿Me pagaron?</button>
+      <button role="tab" aria-selected="true" data-p="pMsg"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Mensaje</button>
+      <button role="tab" aria-selected="false" data-p="pLink"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Enlace</button>
+      <button role="tab" aria-selected="false" data-p="pQR"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Código QR</button>
+      <button role="tab" aria-selected="false" data-p="pPago"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>¿Me pagaron?</button>
     </div>
 
     <div class="panel activo" id="pMsg">
-      <label for="msg">Pega el mensaje que recibiste</label>
+      <label class="etiqueta" for="msg">Pega el mensaje que recibiste</label>
       <textarea id="msg" placeholder="Ejemplo: Mamá, este es mi nuevo número. Yapéame 300 soles urgente…"></textarea>
       <div class="o">o</div>
-      <label class="subir" for="fileCap">📷 Subir captura de pantalla del mensaje<input type="file" id="fileCap" accept="image/*"></label>
-      <div class="estado" id="estadoOCR"></div>
+      <label class="subir" for="fileCap"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir captura de pantalla<input type="file" id="fileCap" accept="image/*"></label>
+      <div class="estado" id="estadoOCR" aria-live="polite"></div>
       <div class="fila">
-        <button class="principal" id="btnAnalizar">Analizar mensaje</button>
-        <button id="btnLimpiar">Borrar</button>
+        <button class="btn primario" id="btnAnalizar"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 8 7 9 4-1 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Analizar mensaje</button>
+        <button class="btn sec" id="btnLimpiar" aria-label="Borrar">Borrar</button>
       </div>
-      <div class="ejemplos">Prueba con un ejemplo:<br>
-        <button class="chip" data-ej="0">Falso familiar</button>
-        <button class="chip" data-ej="1">Banco bloqueado</button>
-        <button class="chip" data-ej="2">Mensaje de la universidad</button>
-        <button class="chip" data-ej="3">Código de WhatsApp real</button>
+      <div class="ejemplos"><small>Prueba un ejemplo</small>
+        <div class="chips">
+          <button class="chip" data-ej="0">Falso familiar</button>
+          <button class="chip" data-ej="1">Banco bloqueado</button>
+          <button class="chip" data-ej="2">Mensaje de la universidad</button>
+          <button class="chip" data-ej="3">Código de WhatsApp real</button>
+        </div>
       </div>
     </div>
 
     <div class="panel" id="pLink">
-      <label for="url">Pega el enlace sospechoso (no lo abras)</label>
-      <input type="text" id="url" inputmode="url" autocomplete="off" placeholder="Ejemplo: http://yape-seguro.xyz/validar">
-      <div class="fila"><button class="principal" id="btnLink">Revisar enlace</button></div>
-      <div class="ejemplos">Ejemplos:<br>
-        <button class="chip" data-url="http://yape-seguro.xyz/validar-cuenta">yape-seguro.xyz</button>
-        <button class="chip" data-url="https://bit.ly/bcp-desbloqueo">bit.ly</button>
-        <button class="chip" data-url="https://www.viabcpp.com/login">viabcpp.com</button>
-        <button class="chip" data-url="https://www.gob.pe/sunat">gob.pe</button>
+      <label class="etiqueta" for="url">Pega el enlace sospechoso <span style="font-weight:600;color:var(--tinta3)">(no lo abras)</span></label>
+      <input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://yape-seguro.xyz/validar">
+      <div class="fila"><button class="btn primario" id="btnLink"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Revisar enlace</button></div>
+      <div class="ejemplos"><small>Ejemplos</small>
+        <div class="chips">
+          <button class="chip" data-url="http://yape-seguro.xyz/validar-cuenta">yape-seguro.xyz</button>
+          <button class="chip" data-url="https://bit.ly/bcp-desbloqueo">bit.ly/bcp…</button>
+          <button class="chip" data-url="https://www.viabcpp.com/login">viabcpp.com</button>
+          <button class="chip" data-url="https://www.gob.pe/sunat">gob.pe</button>
+        </div>
       </div>
     </div>
 
     <div class="panel" id="pQR">
-      <label>Revisa un código QR antes de pagar o abrirlo</label>
-      <label class="subir" for="fileQR">🔳 Subir foto del código QR<input type="file" id="fileQR" accept="image/*"></label>
-      <div class="estado" id="estadoQR"></div>
-      <p class="sub" style="font-size:15px">Sirve para QR de pago pegados en tiendas, volantes o enviados por chat. La app lee a dónde lleva el QR <b>sin abrirlo</b>.</p>
+      <span class="etiqueta">Revisa un QR antes de pagar o abrirlo</span>
+      <label class="subir grande" for="fileQR"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg><span>Subir foto del código QR</span><span style="font-weight:400;font-size:14px;color:var(--tinta3)">De una tienda, un volante o un chat</span><input type="file" id="fileQR" accept="image/*"></label>
+      <div class="estado" id="estadoQR" aria-live="polite"></div>
+      <p class="nota">La app lee a dónde lleva el QR <b>sin abrirlo</b>. Si es un QR de pago, te muestra <b>a nombre de quién</b> está.</p>
     </div>
 
-    <div class="panel guia" id="pPago">
-      <label>¿Te pagaron con Yape o Plin? Verifica así:</label>
-      <ol>
-        <li><b>Abre TU app</b> de Yape, Plin o tu banco y busca el movimiento. Si no aparece ahí, <b>no te pagaron</b>.</li>
-        <li><b>No confíes en una captura ni en la pantalla del cliente</b>: existen apps que fabrican comprobantes falsos idénticos a los reales.</li>
-        <li>Activa las <b>notificaciones</b> de tu app para ver cada pago al instante.</li>
-        <li>Si el cliente tiene prisa o se molesta porque verificas, <b>es una señal de alerta</b>.</li>
-        <li>Revisa que <b>tu QR</b> no tenga un sticker pegado encima. Puedes revisarlo en la pestaña «Código QR».</li>
+    <div class="panel" id="pPago">
+      <span class="etiqueta">¿Te pagaron con Yape o Plin? Verifica así</span>
+      <ol class="pasosPago">
+        <li><div><b>Abre TU app</b> de Yape, Plin o tu banco y busca el movimiento. Si no aparece ahí, no te pagaron.</div></li>
+        <li><div><b>No confíes en una captura</b> ni en la pantalla del cliente: hay apps que fabrican comprobantes falsos idénticos.</div></li>
+        <li><div><b>Activa las notificaciones</b> de tu app para ver cada pago al instante.</div></li>
+        <li><div>Si el cliente se apura o se molesta porque verificas, <b>es una señal de alerta</b>.</div></li>
+        <li><div>Revisa que <b>tu QR no tenga un sticker</b> pegado encima (pestaña «Código QR»).</div></li>
       </ol>
-      <p class="sub" style="font-size:15px">Esta app no analiza fotos de comprobantes a propósito: WhatsApp recomprime las imágenes y ninguna IA puede asegurar con una foto que un pago es real.</p>
+      <p class="nota">La app no analiza fotos de comprobantes a propósito: WhatsApp recomprime las imágenes y ninguna foto puede asegurar que un pago es real.</p>
     </div>
-  </div>
+  </section>
 
 <style>
-#resultado{display:none}
-.veredicto{border-radius:16px;padding:20px;margin-bottom:16px;border:2px solid}
-.veredicto.ROJO{background:var(--rojo-f);border-color:var(--rojo)}
-.veredicto.AMARILLO{background:var(--ambar-f);border-color:var(--ambar)}
-.veredicto.VERDE{background:var(--verde-f);border-color:var(--verde)}
-.v-top{display:flex;gap:14px;align-items:center}
-.semaforo{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800}
-.ROJO .semaforo{background:var(--rojo)} .AMARILLO .semaforo{background:var(--ambar)} .VERDE .semaforo{background:var(--verde)}
-.v-titulo{font-size:26px;font-weight:800;margin:0;line-height:1.15}
-.v-frase{margin:4px 0 0}
-.barra{height:14px;background:rgba(20,33,61,.1);border-radius:99px;overflow:hidden;margin:16px 0 6px}
-.barra i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s}
-.ROJO .barra i{background:var(--rojo)} .AMARILLO .barra i{background:var(--ambar)} .VERDE .barra i{background:var(--verde)}
-.mini{font-size:14px;color:var(--tinta2)}
-.v-botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.v-botones a,.v-botones button{font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
-h2{font-size:20px;margin:0 0 10px}
+#resultado{display:none;animation:aparece .3s ease}
+.veredicto{--c:var(--verde);--f:var(--verde-f);--p:0;background:#fff;border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px;border-top:6px solid var(--c)}
+.veredicto.ROJO{--c:var(--rojo);--f:var(--rojo-f)}
+.veredicto.AMARILLO{--c:var(--ambar);--f:var(--ambar-f)}
+.v-top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.anillo{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1turn),var(--f) 0);display:grid;place-items:center;transition:background .6s}
+.anillo div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1}
+.anillo b{font-size:20px;letter-spacing:-.5px;font-weight:800;color:var(--c)}
+.anillo small{display:block;font-size:11px;color:var(--tinta3);margin-top:3px;font-weight:600}
+.nivel{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--c);background:var(--f);border-radius:6px;padding:3px 8px;margin-bottom:6px}
+.v-titulo{font-size:25px;font-weight:800;margin:0;line-height:1.12;letter-spacing:-.4px}
+.v-frase{margin:6px 0 0;color:var(--tinta2)}
+#icono,#barra{display:none}
+.mini{font-size:13px;color:var(--tinta3);margin-top:14px}
+.v-botones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.v-botones a,.v-botones button{border:0;background:var(--papel);color:var(--tinta);border-radius:12px;padding:10px 6px;font-size:13.5px;font-weight:700;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:58px;text-align:center}
+.v-botones a:hover,.v-botones button:hover{background:var(--acento-f)}
+.v-botones svg.i{width:20px;height:20px}
+.carta h2{font-size:18px;margin:0 0 8px;font-weight:800}
 ul.lista{margin:0;padding:0;list-style:none}
-ul.lista li{padding:10px 0;border-top:1px solid var(--linea);overflow-wrap:anywhere}
+ul.lista li{padding:12px 0 12px 34px;border-top:1px solid var(--linea);position:relative;overflow-wrap:anywhere}
 ul.lista li:first-child{border-top:0}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:1px}
+ul.lista li::before{content:"";position:absolute;left:0;top:13px;width:22px;height:22px;border-radius:7px;background:var(--acento-f)}
+ul.lista li.mal::before{background:var(--rojo-f)}
+ul.lista li.mal::after{content:"!";position:absolute;left:0;top:13px;width:22px;line-height:22px;text-align:center;font-weight:800;color:var(--rojo);font-size:14px}
+ul.lista li.bien::before{background:var(--verde-f)}
+ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22px;line-height:22px;text-align:center;font-weight:800;color:var(--verde);font-size:13px}
+#consejos{counter-reset:c}
+#consejos li{counter-increment:c}
+#consejos li::after{content:counter(c);position:absolute;left:0;top:13px;width:22px;line-height:22px;text-align:center;font-weight:800;color:var(--acento);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px;letter-spacing:.3px}
 .tag.e{background:var(--rojo-f);color:var(--rojo)} .tag.n{background:var(--verde-f);color:var(--verde)}
-.dato{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:#faf8f2;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin-top:6px}
+#vecinos li::before{display:none} #vecinos li{padding-left:0}
+.dato{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--papel);border-radius:12px;padding:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 </style>
   <section id="resultado" aria-live="polite">
     <div class="veredicto" id="veredicto">
-      <div class="v-top"><div class="semaforo" id="icono">!</div>
-        <div><p class="v-titulo" id="vTitulo"></p><p class="v-frase" id="vFrase"></p></div></div>
-      <div class="barra"><i id="barra"></i></div>
+      <div class="v-top">
+        <div class="anillo"><div><span><b id="anilloP">0</b><small>de riesgo</small></span></div></div>
+        <div><span class="nivel" id="nivelTxt"></span><p class="v-titulo" id="vTitulo"></p><p class="v-frase" id="vFrase"></p></div>
+      </div>
+      <span id="icono"></span><i id="barra"></i>
       <div class="mini" id="vNumeros"></div>
       <div class="v-botones">
-        <button id="btnVoz">🔊 Escuchar</button>
-        <a id="btnWsp" href="#" target="_blank" rel="noopener">📲 Avisar por WhatsApp</a>
-        <button id="btnCopiar">Copiar alerta</button>
+        <button id="btnVoz"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Escuchar</button>
+        <a id="btnWsp" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Avisar por WhatsApp</a>
+        <button id="btnCopiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar alerta</button>
       </div>
     </div>
     <div class="carta" id="cartaLeido" style="display:none"><h2 id="tLeido">Lo que leyó la app</h2><div class="dato" id="leido"></div></div>
     <div class="carta"><h2>¿Por qué?</h2><ul class="lista" id="senales"></ul></div>
     <div class="carta"><h2>¿Qué hago?</h2><ul class="lista" id="consejos"></ul></div>
     <div class="carta" id="cartaVecinos"><h2>Mensajes más parecidos que conoce la IA</h2>
-      <p class="mini" style="margin-top:-4px">El modelo K-NN compara tu mensaje con su base y mira a sus 5 «vecinos» más parecidos.</p>
+      <p class="mini" style="margin:-2px 0 4px">El modelo K-NN compara tu mensaje con su base y mira a sus 5 «vecinos» más parecidos.</p>
       <ul class="lista" id="vecinos"></ul></div>
     <div class="carta tec" id="cartaTec" hidden></div>
   </section>
 
 <style>
 .tec h2{display:flex;gap:8px;align-items:center}
-.tec h3{font-size:16px;margin:16px 0 6px}
-.tec .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#14213d;color:#f6f3ec;border-radius:10px;padding:12px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
-.fila-bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.tec h3{font-size:15px;margin:18px 0 8px}
+.tec .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:var(--tinta);color:#e6ebff;border-radius:12px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:10px}
+.fila-bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
 .fila-bar b{overflow-wrap:anywhere;font-weight:600}
-.fila-bar i{display:block;height:12px;border-radius:6px;background:var(--acento)}
+.fila-bar i{display:block;height:10px;border-radius:6px;background:var(--acento)}
 .fila-bar.e i{background:var(--rojo)} .fila-bar.n i{background:var(--verde)}
-.fila-bar span{text-align:right;font-variant-numeric:tabular-nums}
-.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:14px;max-width:360px}
-.matriz div{padding:8px;border-radius:8px;text-align:center;background:#faf8f2}
-.matriz .ok{background:var(--verde-f);color:var(--verde);font-weight:800;font-size:18px}
-.matriz .mal{background:var(--rojo-f);color:var(--rojo);font-weight:800;font-size:18px}
-.matriz .h{background:none;font-weight:700}
+.fila-bar span{text-align:right;font-variant-numeric:tabular-nums;color:var(--tinta2)}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:13px;max-width:380px}
+.matriz div{padding:10px;border-radius:10px;text-align:center;background:var(--papel)}
+.matriz .ok{background:var(--verde-f);color:var(--verde);font-weight:800;font-size:20px}
+.matriz .mal{background:var(--rojo-f);color:var(--rojo);font-weight:800;font-size:20px}
+.matriz .h{background:none;font-weight:700;color:var(--tinta2)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.kpis div{background:#faf8f2;border:1px solid var(--linea);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--tinta2)}
+.kpis div{background:var(--papel);border-radius:12px;padding:10px;text-align:center;font-size:12.5px;color:var(--tinta2)}
 .kpis b{display:block;font-size:22px;color:var(--tinta)}
-.ayuda{background:var(--tinta);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px}
-.ayuda a{color:#fff}
-details summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
-.pasos{counter-reset:p;padding:0;list-style:none}
-.pasos li{counter-increment:p;padding:8px 0 8px 44px;position:relative}
-.pasos li::before{content:counter(p);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
-table{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px}
-td,th{border:1px solid var(--linea);padding:6px 8px;text-align:left}
-th{background:#faf8f2}
-footer{font-size:15px;color:var(--tinta2);margin-top:22px}
+.como h2{font-size:22px;margin:0 0 4px;letter-spacing:-.3px}
+.como>p{margin:0 0 14px;color:var(--tinta2)}
+.flujo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:f}
+.flujo div{background:var(--papel);border-radius:14px;padding:12px;font-size:13.5px;color:var(--tinta2);position:relative}
+.flujo b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
+.flujo div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--tinta);color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
+@media (max-width:620px){.flujo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.metricas>div{border:1px solid var(--linea);border-radius:14px;padding:12px 14px}
+.metricas small{color:var(--tinta3);font-weight:600;font-size:12.5px}
+.metricas .num{display:flex;gap:16px;margin-top:4px}
+.metricas .num span{font-size:13px;color:var(--tinta2)}
+.metricas .num b{display:block;font-size:24px;color:var(--tinta);font-weight:800}
+.metricas .gana{border-color:var(--verde);background:var(--verde-f)}
+@media (max-width:520px){.metricas{grid-template-columns:minmax(0,1fr)}}
+.ayuda{background:var(--tinta);color:#fff;border-radius:22px;padding:20px;margin-bottom:16px;display:grid;gap:10px}
+.ayuda h2{margin:0;font-size:18px}
+.ayuda .tels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ayuda a{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;color:#fff;text-decoration:none;font-size:13px;color:#c8d0ea;min-height:44px}
+.ayuda a b{display:block;color:#fff;font-size:18px}
+.ayuda p{margin:0;font-size:14px;color:#c8d0ea}
+footer{font-size:13.5px;color:var(--tinta2);text-align:center;padding:8px 8px 0;line-height:1.7}
 </style>
-  <div class="ayuda">
-    <b>Si ya caíste o tienes dudas:</b><br>
-    Policía Nacional: <a href="tel:105">105</a> · División de Estafas de la PNP por WhatsApp: <a href="https://wa.me/51980122390">980 122 390</a> · Si diste datos de tu banco o Yape, llama de inmediato a tu banco para bloquear.
-  </div>
+  <section class="carta como">
+    <h2>¿Cómo funciona esta IA?</h2>
+    <p>Es un agente inteligente: percibe, razona con aprendizaje automático y reglas, y actúa dándote un consejo.</p>
+    <div class="flujo">
+      <div><b>Percibe</b>Texto, captura (OCR), enlace o código QR.</div>
+      <div><b>Compara</b>K-NN busca los 5 mensajes más parecidos entre <span id="nBase"></span> ejemplos.</div>
+      <div><b>Revisa señales</b>13 reglas en el texto y 9 en los enlaces.</div>
+      <div><b>Decide</b>Riesgo = 50 % K-NN + 50 % señales → semáforo.</div>
+    </div>
+    <div class="metricas">
+      <div><small>Solo K-NN</small><div class="num"><span><b id="mK1">…</b>exactitud</span><span><b id="mK2">…</b>estafas detectadas</span></div></div>
+      <div class="gana"><small>Agente (K-NN + reglas)</small><div class="num"><span><b id="mA1">…</b>exactitud</span><span><b id="mA2">…</b>estafas detectadas</span></div></div>
+    </div>
+    <p class="mini">Validación cruzada de 5 partes con <span id="nBase2"></span> mensajes de ejemplo, calculada ahora en tu navegador. Puede equivocarse: es una ayuda y no reemplaza tu criterio ni a la Policía.</p>
+  </section>
 
-  <div class="carta">
-    <details>
-      <summary>¿Cómo funciona esta IA?</summary>
-      <ol class="pasos">
-        <li><b>Percibe:</b> recibe un texto, una captura (la lee con <b>OCR</b>, visión artificial), un enlace o un <b>código QR</b>.</li>
-        <li><b>Compara (K-NN):</b> convierte el texto en números (TF-IDF) y busca los 5 mensajes más parecidos entre <span id="nBase"></span> mensajes etiquetados.</li>
-        <li><b>Revisa señales (reglas SI-ENTONCES):</b> 13 señales en el texto y 9 en los enlaces: acortadores, dominios que imitan a bancos, sin HTTPS, terminaciones raras…</li>
-        <li><b>Decide y aconseja:</b> riesgo = 50 % K-NN + 50 % señales. SI riesgo ≥ 60 % ENTONCES 🔴; SI 35–60 % ENTONCES 🟡; SI NO 🟢.</li>
-      </ol>
-      <table>
-        <tr><th>Validación cruzada (5 partes, calculada ahora en tu navegador)</th><th>Exactitud</th><th>Detecta estafas</th></tr>
-        <tr><td>Solo K-NN</td><td id="mK1">…</td><td id="mK2">…</td></tr>
-        <tr><td>Agente (K-NN + reglas)</td><td><b id="mA1">…</b></td><td><b id="mA2">…</b></td></tr>
-      </table>
-      <p class="mini">Medido con <span id="nBase2"></span> mensajes de ejemplo. Puede equivocarse: es una ayuda y no reemplaza tu criterio ni a la Policía.</p>
-    </details>
-  </div>
+  <section class="ayuda" aria-label="Ayuda">
+    <h2>¿Ya caíste o tienes dudas?</h2>
+    <div class="tels">
+      <a href="tel:105"><b>105</b>Policía Nacional</a>
+      <a href="https://wa.me/51980122390"><b>980 122 390</b>División de Estafas PNP (WhatsApp)</a>
+    </div>
+    <p>Si diste datos de tu banco o Yape, llama de inmediato a tu banco para bloquear tus cuentas.</p>
+  </section>
 
   <footer>
-    🔒 <b>Privacidad:</b> tus mensajes, capturas y QR se analizan dentro de tu propio celular o computadora. No se envían ni se guardan en ningún servidor.<br>
-    <span id="ver"></span> · Proyecto final de Introducción a la Inteligencia Artificial (IACD202) · Universidad Nacional del Altiplano · Jordanky Rodrigo Ccapa Pacumbia · 2026
+    <b>Privacidad:</b> tus mensajes, capturas y QR se analizan dentro de tu celular. No se envían ni se guardan en ningún servidor.<br>
+    Proyecto final · Introducción a la Inteligencia Artificial (IACD202) · Universidad Nacional del Altiplano<br>
+    Jordanky Rodrigo Ccapa Pacumbia · 2026
   </footer>
-</div>
+</main>
 
 <script src="lib/jsQR.js" defer></script>
 <script src="lib/tesseract.min.js" defer></script>

@@ -1,7 +1,7 @@
 # 🛡️ ¿Es estafa? — Escudo anti-estafas con IA
 
 [![Pruebas del motor de IA](../../actions/workflows/pruebas.yml/badge.svg)](../../actions/workflows/pruebas.yml)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-2.1.0-14213d)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-2.2.0-14213d)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2f7d4f)
 ![Privacidad](https://img.shields.io/badge/datos-100%25%20en%20el%20navegador-c0392b)
 

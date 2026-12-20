@@ -23,6 +23,7 @@
     const m = metricas();
     $("mK1").textContent = pct(m.knn.exactitud); $("mK2").textContent = pct(m.knn.sensibilidad);
     $("mA1").textContent = pct(m.agente.exactitud); $("mA2").textContent = pct(m.agente.sensibilidad);
+    $("statExact").textContent = pct(m.agente.exactitud);
   }, 50);
 
   const EJEMPLOS = [
@@ -49,6 +50,9 @@
     const base = r.tipo === "enlace" ? TXT_ENL[r.nivel] : TXT[r.nivel];
     const tit = extra.titulo || base[0], frase = extra.frase || base[1];
     $("veredicto").className = "veredicto " + r.nivel;
+    $("veredicto").style.setProperty("--p", Math.max(0.02, r.riesgo).toFixed(3));
+    $("anilloP").textContent = Math.round(r.riesgo * 100) + "%";
+    $("nivelTxt").textContent = { ROJO: "RIESGO ALTO", AMARILLO: "RIESGO MEDIO", VERDE: "RIESGO BAJO" }[r.nivel];
     $("icono").textContent = TXT[r.nivel][2];
     $("vTitulo").textContent = tit; $("vFrase").textContent = frase;
     $("barra").style.width = Math.max(4, Math.round(r.riesgo * 100)) + "%";
@@ -62,8 +66,8 @@
 
     const pos = r.s.filter(x => x.peso > 0), neg = r.s.filter(x => x.peso < 0);
     $("senales").innerHTML = (pos.length || neg.length)
-      ? pos.map(x => `<li><b>⚠️ ${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("") + neg.map(x => `<li><b>✅ ${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("")
-      : `<li>No encontré señales típicas de estafa.</li>`;
+      ? pos.map(x => `<li class="mal"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("") + neg.map(x => `<li class="bien"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("")
+      : `<li class="bien">No encontré señales típicas de estafa.</li>`;
 
     const cons = [...new Set([...(extra.consejos || []), ...pos.map(x => x.consejo).filter(Boolean)])];
     if (r.nivel === "ROJO") cons.push("Bloquea el número y repórtalo como spam en WhatsApp.", "Avisa a tu familia, sobre todo a los adultos mayores, de esta modalidad.");
@@ -94,7 +98,7 @@
   function pintarTecnico() {
     const c = $("cartaTec");
     if (!$("modoTec").checked || !ultimo) { c.hidden = true; return; }
-    const { r } = ultimo; let h = `<h2>🔬 Cómo decidió el agente</h2>`;
+    const { r } = ultimo; let h = `<h2>Cómo decidió el agente</h2>`;
     if (r.tipo === "texto") {
       const pal = Object.entries(r.knn.vector).sort((a, b) => b[1] - a[1]).slice(0, 8);
       h += `<h3>1. Percepción → texto limpio (tokens)</h3><div class="dato">${esc(Motor.limpiar(ultimo.extra.leido || $("msg").value).join(" "))}</div>`;
@@ -248,7 +252,7 @@ SI NO → VERDE        ⇒  ${r.nivel}</div>`;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(textoAlerta); u.lang = "es-PE"; u.rate = .95; speechSynthesis.speak(u); } catch (e) { }
   });
   $("btnCopiar").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(textoAlerta); $("btnCopiar").textContent = "✓ Copiado"; setTimeout(() => $("btnCopiar").textContent = "Copiar alerta", 1500); } catch (e) { }
+    try { await navigator.clipboard.writeText(textoAlerta); const b = $("btnCopiar"), antes = b.innerHTML; b.textContent = "✓ Copiado"; setTimeout(() => b.innerHTML = antes, 1500); } catch (e) { }
   });
   try { $("modoTec").checked = localStorage.getItem("modoTec") === "1"; } catch (e) { }
   $("modoTec").addEventListener("change", () => { try { localStorage.setItem("modoTec", $("modoTec").checked ? "1" : "0"); } catch (e) { } pintarTecnico(); });

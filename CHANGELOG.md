@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## v2.2.0 — Nuevo diseño
+- 🎨 Interfaz rediseñada estilo app móvil: portada con indicadores, pestañas con íconos, anillo de riesgo animado y tarjetas de señales.
+- 🔤 Tipografía Plus Jakarta Sans incluida en el proyecto (funciona sin internet).
+- Sección «¿Cómo funciona?» con el flujo del agente y las métricas calculadas en vivo.
+
 ## v2.1.0 — App de nivel profesional
 - 🔬 **Modo técnico** para el jurado: tokens, pesos TF-IDF, vecinos K-NN, reglas activadas, fórmula del riesgo con números y matriz de confusión calculada en vivo.
 - 📲 **App instalable (PWA)** en iPhone y Android, con ícono propio y funcionamiento **sin internet** (service worker).
