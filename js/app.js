@@ -271,7 +271,13 @@ SI NO → VERDE        ⇒  ${r.nivel}</div>`;
   const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (esIOS && !instalada && window.top === window) $("ayudaIOS").style.display = "block";
   if ("serviceWorker" in navigator && window.top === window) {
-    try { navigator.serviceWorker.register("sw.js"); } catch (e) { }
+    try {
+      // Si había una versión anterior instalada, al activarse la nueva la página se recarga una vez sola.
+      const habiaControl = !!navigator.serviceWorker.controller;
+      let recargado = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (habiaControl && !recargado) { recargado = true; location.reload(); } });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => { });
+    } catch (e) { }
   }
 
   window.__app = { Motor, MODELO, REGLAS, BASE, revisarQR };

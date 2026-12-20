@@ -1,5 +1,8 @@
 # Historial de versiones
 
+## v2.3.1 — Actualizaciones automáticas
+- 🔄 El service worker ahora busca primero la versión nueva (con internet) y la página se recarga sola cuando hay una actualización. Antes, los celulares seguían mostrando la versión guardada.
+
 ## v2.3.0 — Corrección encontrada en una prueba real
 - 🐞 **Falso positivo corregido:** al subir capturas de comprobantes reales de Yape, la app decía «Probable ESTAFA», porque «CÓDIGO de seguridad» y «¡Yapeaste!» activaban las reglas de «pide código» y «pide dinero».
 - 🧾 Ahora el agente **reconoce los comprobantes de pago** y responde que una foto no prueba si un pago es real o falso, con los pasos para verificarlo en la app.
