@@ -66,6 +66,19 @@
     if (extra.leido) { $("cartaLeido").style.display = ""; $("tLeido").textContent = extra.tLeido || "Lo que leyó la app"; $("leido").textContent = extra.leido; }
     else $("cartaLeido").style.display = "none";
 
+    // Mensaje con las partes sospechosas resaltadas
+    const original = extra.leido || (r.tipo === "texto" ? $("msg").value.trim() : "");
+    if (r.tipo === "texto" && original) {
+      const tr = Motor.tramosSospechosos(REGLAS, original);
+      let html = "", k = 0;
+      for (const [i, f, cls, nom] of tr) { html += esc(original.slice(k, i)) + `<mark class="${cls}" title="${esc(nom)}">${esc(original.slice(i, f))}</mark>`; k = f; }
+      html += esc(original.slice(k));
+      $("marcado").innerHTML = html;
+      $("cartaMarcado").hidden = false;
+      $("cartaMarcado").querySelector("h2").textContent = extra.leido ? "Texto de la captura, revisado" : "Tu mensaje, revisado";
+      if (extra.leido) $("cartaLeido").style.display = "none";
+    } else $("cartaMarcado").hidden = true;
+
     const pos = r.s.filter(x => x.peso > 0), neg = r.s.filter(x => x.peso < 0 || x.id === "comprobante");
     $("senales").innerHTML = (pos.length || neg.length)
       ? pos.map(x => `<li class="mal"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("") + neg.map(x => `<li class="bien"><b>${esc(x.nombre)}.</b> ${esc(x.explica)}</li>`).join("")
@@ -93,7 +106,7 @@
     $("btnWsp").href = "https://wa.me/?text=" + encodeURIComponent(compartir);
     pintarTecnico();
     $("resultado").style.display = "block";
-    $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!matchMedia("(min-width:1024px)").matches) $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- Modo técnico: muestra cómo decidió el agente ----------
@@ -168,13 +181,14 @@ SI NO → VERDE        ⇒  ${r.nivel}</div>`;
     ocrWorker = await Tesseract.createWorker([{ code: "spa", data: datos }], 1, {
       workerPath: raiz + "lib/worker.min.js", corePath: raiz + "lib/core",
       gzip: true, cacheMethod: "none", workerBlobURL: false,
-      logger: m => { if (m.status === "recognizing text") $("estadoOCR").textContent = `Leyendo el texto de la imagen… ${Math.round(m.progress * 100)} %`; }
+      logger: m => { if (m.status === "recognizing text") { $("estadoOCR").textContent = `Leyendo el texto de la imagen… ${Math.round(m.progress * 100)} %`; $("progOCR").firstElementChild.style.width = Math.round(15 + m.progress * 85) + "%"; } }
     });
     return ocrWorker;
   }
   $("fileCap").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return;
     $("estadoOCR").textContent = "Preparando el lector de texto (la primera vez tarda unos segundos)…";
+    $("progOCR").hidden = false; $("progOCR").firstElementChild.style.width = "8%";
     try {
       const w = await prepararOCR();
       const { data } = await w.recognize(f);
@@ -187,6 +201,7 @@ SI NO → VERDE        ⇒  ${r.nivel}</div>`;
       console.error(err);
       $("estadoOCR").textContent = "No se pudo leer la imagen en este navegador. Copia y pega el texto del mensaje.";
     }
+    $("progOCR").hidden = true;
     e.target.value = "";
   });
 

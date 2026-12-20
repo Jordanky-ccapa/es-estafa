@@ -165,6 +165,39 @@
     return { tipo: "enlace", nivel: puntos >= 2 ? "ROJO" : puntos >= 1 ? "AMARILLO" : "VERDE", riesgo: Math.min(1, puntos / 3), s: e.senales, host: e.host, url: e.url, puntos };
   }
 
+  // ---------- 6b. Marcar en el texto original qué partes activaron cada regla (explicabilidad) ----------
+  // Devuelve tramos [inicio, fin, clase, nombreRegla] sobre el texto original, sin solaparse.
+  function tramosSospechosos(reglas, texto) {
+    // Mapa de posiciones: el texto se normaliza letra por letra para poder volver a las posiciones originales.
+    let norm = "", mapa = [];
+    for (let i = 0; i < texto.length; i++) {
+      const c = sinTildes(texto[i]);
+      for (const _ of c) { norm += _; mapa.push(i); }
+    }
+    mapa.push(texto.length);
+    const tramos = [];
+    for (const r of reglas) {
+      if (!r.peso) continue;
+      const re = new RegExp(r.patron, "g");
+      for (const m of norm.matchAll(re)) {
+        if (!m[0]) continue;
+        const ini = mapa[m.index], fin = mapa[m.index + m[0].length - 1] + 1;
+        tramos.push([ini, fin, r.peso < 0 ? "m-bien" : r.peso >= 2 ? "m-alta" : "m-media", r.nombre]);
+      }
+    }
+    for (const u of extraerEnlaces(texto)) {
+      const e = analizarEnlace(u), pts = e.senales.reduce((a, x) => a + x.peso, 0);
+      const ini = texto.indexOf(u);
+      if (ini >= 0 && pts !== 0) tramos.push([ini, ini + u.length, pts < 0 ? "m-bien" : pts >= 2 ? "m-alta" : "m-media", e.senales.map(x => x.nombre).join(" · ")]);
+    }
+    // Ordenar por prioridad (alta > media > bien) y quitar solapamientos.
+    const prio = { "m-alta": 0, "m-media": 1, "m-bien": 2 };
+    tramos.sort((a, b) => prio[a[2]] - prio[b[2]] || (b[1] - b[0]) - (a[1] - a[0]));
+    const usados = [];
+    for (const t of tramos) if (!usados.some(u => t[0] < u[1] && u[0] < t[1])) usados.push(t);
+    return usados.sort((a, b) => a[0] - b[0]);
+  }
+
   // ---------- 7. Evaluación: validación cruzada de k partes ----------
   function validacionCruzada(base, reglas, k = 5) {
     const m = { knn: { tp: 0, fn: 0, fp: 0, tn: 0 }, agente: { tp: 0, fn: 0, fp: 0, tn: 0 } };
@@ -185,7 +218,7 @@
     return { knn: metricas(m.knn), agente: metricas(m.agente), errores };
   }
 
-  const Motor = { version: "2.4.0", limpiar, esComprobante, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
+  const Motor = { version: "2.5.0", limpiar, esComprobante, tramosSospechosos, entrenar, knn, senalesTexto, extraerEnlaces, analizarEnlace, leerEMV, agenteTexto, agenteEnlace, validacionCruzada, levenshtein, nivelDe, OFICIALES, PESO_KNN, UMBRAL_ROJO, UMBRAL_AMARILLO };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
   else raiz.Motor = Motor;
 })(typeof globalThis !== "undefined" ? globalThis : this);

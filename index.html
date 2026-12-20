@@ -18,10 +18,16 @@
 @font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Jakarta";src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
-:root{color-scheme:light;
+:root{color-scheme:light dark;
   --tinta:#0e1a3a;--tinta2:#4a5577;--tinta3:#8790ab;--papel:#eef1f7;--carta:#fff;--linea:#e3e7f0;
   --rojo:#d7263d;--rojo-f:#fdecee;--ambar:#c98a00;--ambar-f:#fff6df;--verde:#18865a;--verde-f:#e6f5ee;
-  --acento:#2b59ff;--acento-f:#e9eeff;--sombra:0 1px 2px rgba(14,26,58,.06),0 12px 32px -12px rgba(14,26,58,.18)}
+  --acento:#2b59ff;--acento-f:#e9eeff;--marino:#0e1a3a;--campo:#fafbfe;--superficie:#fff;--burbuja:#e7f8ec;--borde-sub:#b9c2da;--sombra:0 1px 2px rgba(14,26,58,.06),0 12px 32px -12px rgba(14,26,58,.18)}
+@media (prefers-color-scheme:dark){:root{
+  --tinta:#e8ecf8;--tinta2:#aab3cf;--tinta3:#7d87a6;--papel:#0a0f1f;--carta:#121a30;--linea:#25304f;
+  --rojo:#ff5a6e;--rojo-f:#3a1520;--ambar:#f2b72f;--ambar-f:#352812;--verde:#3ecf8e;--verde-f:#0f3022;
+  --acento:#6e8bff;--acento-f:#1b2756;--marino:#2b4bd6;--campo:#0e1529;--superficie:#1a2440;--burbuja:#123222;--borde-sub:#3a4670;
+  --sombra:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6)}
+  .hero{background:#070c1c!important}.ayuda{background:#16204a}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -34,7 +40,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <body>
 
 <style>
-.hero{background:var(--tinta);color:#fff;padding-top:env(safe-area-inset-top);position:relative;overflow:hidden}
+.hero{background:#0e1a3a;color:#fff;padding-top:env(safe-area-inset-top);position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 80% 30%,#000 0,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 80% 30%,#000 0,transparent 70%)}
 .barraTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;position:relative}
 .marca{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px}
@@ -103,15 +109,15 @@ main{margin-top:-62px;position:relative;padding-bottom:calc(40px + env(safe-area
 .ios{display:none;background:var(--acento-f);color:var(--tinta);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .pestanas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--papel);border-radius:16px;padding:4px;margin-bottom:18px}
 .pestanas button{border:0;background:transparent;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--tinta2);min-height:58px;line-height:1.15}
-.pestanas button[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:0 1px 3px rgba(14,26,58,.12)}
+.pestanas button[aria-selected=true]{background:var(--superficie);color:var(--tinta);box-shadow:0 1px 3px rgba(14,26,58,.12)}
 .pestanas button:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
 .panel{display:none}.panel.activo{display:block;animation:aparece .25s ease}
 @keyframes aparece{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .etiqueta{display:block;font-weight:800;font-size:17px;margin-bottom:10px}
-textarea,input[type=text]{width:100%;border:1.5px solid var(--linea);border-radius:14px;padding:14px 15px;background:#fafbfe;font-size:16px;transition:border-color .15s,box-shadow .15s}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--linea);border-radius:14px;padding:14px 15px;background:var(--campo);font-size:16px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:124px;resize:vertical}
-textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 4px var(--acento-f);background:#fff}
-.subir{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed #b9c2da;border-radius:14px;padding:14px;cursor:pointer;font-weight:600;color:var(--tinta2);background:#fafbfe;transition:border-color .15s,background .15s}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 4px var(--acento-f);background:var(--superficie)}
+.subir{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed var(--borde-sub);border-radius:14px;padding:14px;cursor:pointer;font-weight:600;color:var(--tinta2);background:var(--campo);transition:border-color .15s,background .15s}
 .subir:hover{border-color:var(--acento);background:var(--acento-f);color:var(--tinta)}
 .subir:focus-within{outline:3px solid var(--acento);outline-offset:2px}
 .subir input{position:absolute;opacity:0;width:1px;height:1px}
@@ -124,13 +130,13 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 .btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,background .15s}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
-.btn.primario{background:var(--tinta);color:#fff;flex:1;font-size:17px}
-.btn.primario:hover{background:#17275a}
+.btn.primario{background:var(--marino);color:#fff;flex:1;font-size:17px}
+.btn.primario:hover{filter:brightness(1.25)}
 .btn.sec{background:var(--papel);color:var(--tinta)}
 .ejemplos{margin-top:16px}
 .ejemplos small{display:block;color:var(--tinta3);font-size:13px;margin-bottom:6px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer;font-weight:600;color:var(--tinta2);min-height:36px}
+.chip{border:1px solid var(--linea);background:var(--superficie);border-radius:99px;padding:7px 12px;font-size:14px;cursor:pointer;font-weight:600;color:var(--tinta2);min-height:36px}
 .chip:hover{border-color:var(--acento);color:var(--acento)}
 .chip:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
 .nota{font-size:14px;color:var(--tinta2);margin:12px 0 0}
@@ -142,7 +148,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 <main class="ancho">
   <div class="ios" id="ayudaIOS"><b>Instálala en tu iPhone:</b> toca Compartir y luego «Añadir a pantalla de inicio».</div>
 
-  <section class="carta" aria-label="Revisar">
+  <section class="carta" id="revisar" aria-label="Revisar">
     <div class="pestanas" role="tablist">
       <button role="tab" aria-selected="true" data-p="pMsg"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Mensaje</button>
       <button role="tab" aria-selected="false" data-p="pLink"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Enlace</button>
@@ -155,6 +161,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
       <textarea id="msg" placeholder="Ejemplo: Mamá, este es mi nuevo número. Yapéame 300 soles urgente…"></textarea>
       <div class="o">o</div>
       <label class="subir" for="fileCap"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir captura de pantalla<input type="file" id="fileCap" accept="image/*"></label>
+      <div class="progreso" id="progOCR" hidden><i></i></div>
       <div class="estado" id="estadoOCR" aria-live="polite"></div>
       <div class="fila">
         <button class="btn primario" id="btnAnalizar"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 8 7 9 4-1 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Analizar mensaje</button>
@@ -206,7 +213,35 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 
 <style>
 #resultado{display:none;animation:aparece .3s ease}
-.veredicto{--c:var(--verde);--f:var(--verde-f);--p:0;background:#fff;border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px;border-top:6px solid var(--c)}
+.progreso{height:6px;background:var(--papel);border-radius:99px;overflow:hidden;margin-top:10px}
+.progreso i{display:block;height:100%;width:0;background:var(--acento);border-radius:99px;transition:width .25s}
+.marcado{font-size:16.5px;line-height:1.75;background:var(--papel);border-radius:14px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.marcado mark{border-radius:5px;padding:1px 2px;color:inherit;cursor:help}
+.m-alta{background:rgba(215,38,61,.22);box-shadow:inset 0 -2px var(--rojo)}
+.m-media{background:rgba(201,138,0,.22);box-shadow:inset 0 -2px var(--ambar)}
+.m-bien{background:rgba(24,134,90,.2);box-shadow:inset 0 -2px var(--verde)}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--tinta2)}
+.leyenda span{display:flex;align-items:center;gap:6px}
+.leyenda i{width:16px;height:12px;border-radius:3px;display:inline-block}
+.vacio{display:none}
+@media (min-width:1024px){
+  .ancho{max-width:1180px}
+  .hero h1{font-size:58px}
+  .hero p{font-size:18px}
+  .heroCuerpo{grid-template-columns:minmax(0,1fr) 220px;padding-bottom:96px}
+  .radar{width:220px;height:220px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  main>*{grid-column:1/-1}
+  #revisar{grid-column:1;grid-row:1}
+  #resultado,#vacio{grid-column:2;grid-row:1}
+  .vacio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:420px;border:2px dashed var(--linea);border-radius:22px;color:var(--tinta3);padding:20px}
+  .vacio b{color:var(--tinta2);font-size:18px;margin-top:8px}
+  #resultado[style*="block"]~#vacio{display:none}
+  body.en-prueba #vacio{display:none!important}
+  #prueba{grid-row:1}
+  main>.ios{grid-row:auto}
+}
+.veredicto{--c:var(--verde);--f:var(--verde-f);--p:0;background:var(--carta);border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px;border-top:6px solid var(--c)}
 .veredicto.ROJO{--c:var(--rojo);--f:var(--rojo-f)}
 .veredicto.AMARILLO{--c:var(--ambar);--f:var(--ambar-f)}
 .veredicto.INFO{--c:var(--acento);--f:var(--acento-f);--p:1}
@@ -214,7 +249,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 .veredicto.INFO .anillo small{display:none}
 .v-top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
 .anillo{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1turn),var(--f) 0);display:grid;place-items:center;transition:background .6s}
-.anillo div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1}
+.anillo div{width:76px;height:76px;border-radius:50%;background:var(--carta);display:grid;place-items:center;text-align:center;line-height:1}
 .anillo b{font-size:20px;letter-spacing:-.5px;font-weight:800;color:var(--c)}
 .anillo small{display:block;font-size:11px;color:var(--tinta3);margin-top:3px;font-weight:600}
 .nivel{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--c);background:var(--f);border-radius:6px;padding:3px 8px;margin-bottom:6px}
@@ -258,6 +293,10 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
       </div>
     </div>
     <div class="carta" id="cartaLeido" style="display:none"><h2 id="tLeido">Lo que leyó la app</h2><div class="dato" id="leido"></div></div>
+    <div class="carta" id="cartaMarcado" hidden><h2>Tu mensaje, revisado</h2>
+      <div class="marcado" id="marcado"></div>
+      <div class="leyenda"><span><i class="m-alta"></i>Alerta fuerte</span><span><i class="m-media"></i>Alerta</span><span><i class="m-bien"></i>Señal de confianza</span></div>
+    </div>
     <div class="carta"><h2>¿Por qué?</h2><ul class="lista" id="senales"></ul></div>
     <div class="carta"><h2>¿Qué hago?</h2><ul class="lista" id="consejos"></ul></div>
     <div class="carta" id="cartaVecinos"><h2>Mensajes más parecidos que conoce la IA</h2>
@@ -265,11 +304,16 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
       <ul class="lista" id="vecinos"></ul></div>
     <div class="carta tec" id="cartaTec" hidden></div>
   </section>
+  <section class="vacio" id="vacio" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="64" height="64"><path d="M32 6 12 14v14c0 13 8 22 20 26 12-4 20-13 20-26V14z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m24 32 6 6 11-12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>El resultado aparecerá aquí</b>
+    <span>Pega un mensaje o prueba uno de los ejemplos.</span>
+  </section>
 
 <style>
 .tec h2{display:flex;gap:8px;align-items:center}
 .tec h3{font-size:15px;margin:18px 0 8px}
-.tec .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:var(--tinta);color:#e6ebff;border-radius:12px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:10px}
+.tec .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:var(--marino);color:#e6ebff;border-radius:12px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:10px}
 .fila-bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
 .fila-bar b{overflow-wrap:anywhere;font-weight:600}
 .fila-bar i{display:block;height:10px;border-radius:6px;background:var(--acento)}
@@ -288,7 +332,7 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
 .flujo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:f}
 .flujo div{background:var(--papel);border-radius:14px;padding:12px;font-size:13.5px;color:var(--tinta2);position:relative}
 .flujo b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
-.flujo div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--tinta);color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
+.flujo div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--marino);color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
 @media (max-width:620px){.flujo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .metricas>div{border:1px solid var(--linea);border-radius:14px;padding:12px 14px}
@@ -298,7 +342,7 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
 .metricas .num b{display:block;font-size:24px;color:var(--tinta);font-weight:800}
 .metricas .gana{border-color:var(--verde);background:var(--verde-f)}
 @media (max-width:520px){.metricas{grid-template-columns:minmax(0,1fr)}}
-.ayuda{background:var(--tinta);color:#fff;border-radius:22px;padding:20px;margin-bottom:16px;display:grid;gap:10px}
+.ayuda{background:var(--marino);color:#fff;border-radius:22px;padding:20px;margin-bottom:16px;display:grid;gap:10px}
 .ayuda h2{margin:0;font-size:18px}
 .ayuda .tels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ayuda a{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;color:#fff;text-decoration:none;font-size:13px;color:#c8d0ea;min-height:44px}
@@ -316,7 +360,7 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
 .pEtapa{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--acento);background:var(--acento-f);border-radius:6px;padding:3px 8px}
 .pProg{height:6px;background:var(--papel);border-radius:99px;margin:12px 0 16px;overflow:hidden}
 .pProg i{display:block;height:100%;background:var(--acento);border-radius:99px;transition:width .3s}
-.pBurbuja{background:#e7f8ec;border-radius:4px 18px 18px 18px;padding:14px 16px;font-size:17px;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.06);max-width:560px}
+.pBurbuja{background:var(--burbuja);border-radius:4px 18px 18px 18px;padding:14px 16px;font-size:17px;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.06);max-width:560px}
 .pAyuda{margin-top:12px;border-radius:14px;padding:12px 14px;border-left:5px solid var(--verde);background:var(--verde-f);font-size:15px}
 .pAyuda.ROJO{border-color:var(--rojo);background:var(--rojo-f)} .pAyuda.AMARILLO{border-color:var(--ambar);background:var(--ambar-f)}
 .pAyuda ul{margin:6px 0 0;padding-left:20px;color:var(--tinta2)}
@@ -325,7 +369,7 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
 .pResp .pSi{background:var(--rojo);color:#fff} .pResp .pNo{background:var(--verde);color:#fff}
 .pCheck{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
 .pCheck input{width:22px;height:22px;accent-color:var(--acento)}
-.chip.sel{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.chip.sel{background:var(--marino);color:#fff;border-color:var(--marino)}
 .pComp{display:grid;gap:10px}
 .pComp>div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-weight:600;font-size:14px}
 .pBar{height:16px;background:var(--papel);border-radius:8px;overflow:hidden}

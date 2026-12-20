@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## v2.5.0 — Acabado profesional
+- 🖍️ **Tu mensaje, revisado:** las frases que activaron cada alerta se resaltan dentro del mensaje (rojo = alerta fuerte, ámbar = alerta, verde = señal de confianza), con el nombre de la regla al pasar el cursor.
+- 🖥️ **Dos columnas en computadora:** el mensaje a la izquierda y el resultado a la derecha, ideal para proyectar.
+- 🌙 **Modo oscuro automático** según la configuración del dispositivo.
+- ⏳ Barra de progreso mientras se lee una captura con OCR.
+- ✅ 6 pruebas nuevas del resaltado (66 en total).
+
 ## v2.4.0 — Modo prueba con personas
 - 🧪 **Modo prueba**: evaluación antes/después con personas reales. Cada participante clasifica 6 mensajes sin ayuda y 6 con la app; luego califica la facilidad de uso y si la usaría.
 - Contrabalanceo: los dos conjuntos de mensajes se alternan entre participantes para que su dificultad no sesgue el resultado.

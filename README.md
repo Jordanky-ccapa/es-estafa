@@ -1,7 +1,7 @@
 # 🛡️ ¿Es estafa? — Escudo anti-estafas con IA
 
 [![Pruebas del motor de IA](../../actions/workflows/pruebas.yml/badge.svg)](../../actions/workflows/pruebas.yml)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-2.4.0-14213d)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-2.5.0-14213d)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2f7d4f)
 ![Privacidad](https://img.shields.io/badge/datos-100%25%20en%20el%20navegador-c0392b)
 
@@ -32,6 +32,7 @@ Los más afectados son los adultos mayores, los padres de familia y los comercia
 | 🔗 Enlace | 9 reglas: imitación de 23 marcas, distancia de Levenshtein, acortadores, `.xyz`, `http`, IP, punycode, `@` | Peligroso / sospechoso / sin señales, **sin abrirlo** |
 | 🔳 Foto de un QR | **jsQR** → si es enlace, se analiza; si es QR de pago (EMVCo), muestra **a nombre de quién está** | Alerta contra los stickers falsos |
 | 🧾 «¿Me pagaron?» | Guía | Verificar en **tu** app, no en la captura |
+| 🖍️ Mensaje revisado | Resalta dentro del texto las frases que activaron cada regla | Explicabilidad visual: rojo, ámbar y verde |
 | 🧪 Modo prueba | Evaluación antes/después con personas: 6 mensajes sin ayuda y 6 con la app, más una encuesta | % de aciertos sin y con la app, facilidad de uso y comentarios |
 | 🔬 Modo técnico | Muestra tokens, pesos TF-IDF, vecinos, reglas, fórmula y matriz de confusión **en vivo** | Explicabilidad para el jurado |
 
@@ -105,7 +106,7 @@ es-estafa/
 ├── lib/                    # Tesseract.js (OCR) y jsQR (QR), copias locales
 ├── lang/                   # Modelo de español para el OCR
 ├── icons/ · manifest.webmanifest · sw.js   # App instalable y offline (PWA)
-├── tests/motor.test.js     # 60 pruebas automáticas
+├── tests/motor.test.js     # 66 pruebas automáticas
 ├── notebook/Es_estafa_KNN.ipynb            # Respaldo en Google Colab con scikit-learn
 └── .github/workflows/pruebas.yml           # Ejecuta las pruebas en cada cambio
 ```
@@ -113,7 +114,7 @@ es-estafa/
 ## Ejecutar y probar
 
 ```bash
-npm test                    # 60 pruebas del motor (Node.js 18 o más)
+npm test                    # 66 pruebas del motor (Node.js 18 o más)
 python3 -m http.server 8000 # luego abrir http://localhost:8000
 ```
 

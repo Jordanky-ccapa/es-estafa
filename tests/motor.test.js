@@ -147,3 +147,29 @@ describe("Mensajes del Modo prueba (la app debe acertarlos todos para que la pru
       assert.equal(n === "ROJO" || n === "AMARILLO", y === 1);
     });
 });
+
+describe("Resaltado de partes sospechosas (explicabilidad)", () => {
+  const texto = "Mamá, este es mi nuevo número. No me llames, yapéame 300 soles URGENTE";
+  const tr = Motor.tramosSospechosos(REGLAS, texto);
+  test("marca «nuevo número», «No me llames», «yapéame» y «URGENTE» sobre el texto original", () => {
+    const partes = tr.map(([i, f]) => texto.slice(i, f).toLowerCase());
+    for (const esperado of ["nuevo número", "no me llames", "yapéa", "urgente"]) assert.ok(partes.some(p => p.includes(esperado)), esperado + " → " + partes.join(" | "));
+  });
+  test("los tramos no se solapan y están ordenados", () => {
+    for (let k = 1; k < tr.length; k++) assert.ok(tr[k - 1][1] <= tr[k][0]);
+  });
+  test("«No me llames» es alerta fuerte (peso 2)", () => {
+    const t = tr.find(([i, f]) => texto.slice(i, f).toLowerCase().includes("no me llames"));
+    assert.equal(t[2], "m-alta");
+  });
+  test("un enlace que imita a Yape se marca completo como alerta fuerte", () => {
+    const m = "Valida tu cuenta en yape-seguro.xyz/login hoy";
+    const t = Motor.tramosSospechosos(REGLAS, m).find(([i, f]) => m.slice(i, f).includes("yape-seguro.xyz"));
+    assert.ok(t && t[2] === "m-alta");
+  });
+  test("el aviso «No compartas este código» se marca como señal de confianza", () => {
+    const m = "Tu código de WhatsApp es 552-871. No compartas este código con nadie";
+    assert.ok(Motor.tramosSospechosos(REGLAS, m).some(t => t[2] === "m-bien"));
+  });
+  test("un mensaje normal no tiene marcas", () => assert.equal(Motor.tramosSospechosos(REGLAS, "Mañana estudiamos en la biblioteca a las 4").length, 0));
+});
