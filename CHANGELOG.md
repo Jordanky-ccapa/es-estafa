@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## v3.0.0 — IA híbrida con modelo de lenguaje y respuesta a víctimas
+- 🤖 **Modelo de lenguaje (Gemini)** como segunda opinión: recibe el análisis del motor clásico (*grounding*), identifica la táctica, explica en lenguaje simple, sugiere pasos y conversa con la persona. Elige automáticamente el mejor modelo disponible para la clave.
+- 🔒 **Privacidad**: antes de enviar se ocultan teléfonos, DNI, tarjetas, correos y códigos; se muestra exactamente qué se envió.
+- 🆘 **Pestaña «¿Ya caíste?»**: plan de acción por urgencia para 5 casos y textos listos (denuncia, banco, familia); el LLM puede mejorar la redacción.
+- 📊 **Evaluación externa**: 30 mensajes nuevos; comparación en vivo entre el clásico, el LLM y dos esquemas híbridos.
+- ✅ 11 pruebas nuevas (77 en total).
+
 ## v2.5.0 — Acabado profesional
 - 🖍️ **Tu mensaje, revisado:** las frases que activaron cada alerta se resaltan dentro del mensaje (rojo = alerta fuerte, ámbar = alerta, verde = señal de confianza), con el nombre de la regla al pasar el cursor.
 - 🖥️ **Dos columnas en computadora:** el mensaje a la izquierda y el resultado a la derecha, ideal para proyectar.

@@ -58,6 +58,10 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .stats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 11px;font-size:13px;color:#c8d0ea}
 .stats b{color:#fff;font-size:15px;margin-right:4px}
+.iaChip{background:transparent;border:1px dashed rgba(255,255,255,.35);border-radius:12px;padding:7px 11px;font-size:13px;color:#c8d0ea;cursor:pointer;font-weight:600}
+.iaChip.on{border-style:solid;border-color:#3ecf8e;color:#bff2d9;background:rgba(62,207,142,.12)}
+.iaChip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7d87a6;margin-right:7px;vertical-align:1px}
+.iaChip.on::before{background:#3ecf8e;box-shadow:0 0 0 3px rgba(62,207,142,.25)}
 .radar{width:150px;height:150px}
 .radar .onda{transform-origin:75px 75px;animation:pulso 2.8s ease-out infinite;opacity:0}
 .radar .onda:nth-child(2){animation-delay:.9s}.radar .onda:nth-child(3){animation-delay:1.8s}
@@ -86,11 +90,12 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <div class="heroCuerpo">
       <div>
         <h1>¿Es <em>estafa</em>?<br>Revísalo antes de caer.</h1>
-        <p>Pega un mensaje, sube una captura, revisa un enlace o escanea un QR. Una IA te dice si es estafa, por qué y qué hacer.</p>
+        <p>Un agente con aprendizaje automático y un modelo de lenguaje revisa mensajes, capturas, enlaces y códigos QR, te explica por qué y te ayuda a actuar si ya caíste.</p>
         <div class="stats">
           <div><b id="statExact">89,6 %</b>de aciertos</div>
           <div><b>4</b>tipos de revisión</div>
           <div><b>0</b>datos enviados</div>
+          <button class="iaChip" id="iaChip" type="button">IA sin conectar</button>
         </div>
       </div>
       <svg class="radar" viewBox="0 0 150 150" aria-hidden="true">
@@ -107,8 +112,8 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 main{margin-top:-62px;position:relative;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .carta{background:var(--carta);border-radius:22px;box-shadow:var(--sombra);padding:20px;margin-bottom:16px}
 .ios{display:none;background:var(--acento-f);color:var(--tinta);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
-.pestanas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--papel);border-radius:16px;padding:4px;margin-bottom:18px}
-.pestanas button{border:0;background:transparent;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--tinta2);min-height:58px;line-height:1.15}
+.pestanas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--papel);border-radius:16px;padding:4px;margin-bottom:18px}
+.pestanas button{border:0;background:transparent;border-radius:12px;padding:10px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--tinta2);min-height:58px;line-height:1.15}
 .pestanas button[aria-selected=true]{background:var(--superficie);color:var(--tinta);box-shadow:0 1px 3px rgba(14,26,58,.12)}
 .pestanas button:focus-visible{outline:3px solid var(--acento);outline-offset:1px}
 .panel{display:none}.panel.activo{display:block;animation:aparece .25s ease}
@@ -153,6 +158,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
       <button role="tab" aria-selected="true" data-p="pMsg"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Mensaje</button>
       <button role="tab" aria-selected="false" data-p="pLink"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Enlace</button>
       <button role="tab" aria-selected="false" data-p="pQR"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Código QR</button>
+      <button role="tab" aria-selected="false" data-p="pCai"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg>¿Ya caíste?</button>
       <button role="tab" aria-selected="false" data-p="pPago"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>¿Me pagaron?</button>
     </div>
 
@@ -198,6 +204,22 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
       <p class="nota">La app lee a dónde lleva el QR <b>sin abrirlo</b>. Si es un QR de pago, te muestra <b>a nombre de quién</b> está.</p>
     </div>
 
+    <div class="panel" id="pCai">
+      <span class="etiqueta">¿Ya caíste? Arma tu plan de acción</span>
+      <p class="nota" style="margin-top:-4px">Te damos los pasos en orden de urgencia y los textos listos para tu denuncia, tu banco y tu familia. Nada de esto sale de tu celular.</p>
+      <div class="rForm">
+        <label>¿Qué pasó?<select id="rCaso"></select></label>
+        <label>Monto (S/)<input type="text" id="rMonto" inputmode="decimal" placeholder="Ejemplo: 300"></label>
+        <label>Fecha<input type="date" id="rFecha"></label>
+        <label>Banco o billetera<select id="rMedio"><option>Yape</option><option>Plin</option><option>BCP</option><option>Interbank</option><option>BBVA</option><option>Scotiabank</option><option>Banco de la Nación</option><option>Caja municipal</option><option>otra entidad</option></select></label>
+        <label>¿Por dónde te contactaron?<select id="rCanal"><option>WhatsApp</option><option>mensaje de texto (SMS)</option><option>llamada telefónica</option><option>Facebook</option><option>Marketplace</option><option>TikTok</option><option>otro medio</option></select></label>
+        <label>Número o cuenta del estafador <span>(opcional)</span><input type="text" id="rContacto" placeholder="Ejemplo: 987 654 321"></label>
+        <label class="ancho2">Cuéntalo en pocas palabras <span>(opcional)</span><textarea id="rRelato" style="min-height:80px" placeholder="Ejemplo: me escribió alguien diciendo ser mi hijo con un número nuevo y le yapeé…"></textarea></label>
+      </div>
+      <div class="fila"><button class="btn primario" id="rArmar">Armar mi plan</button></div>
+      <div id="rSalida"></div>
+    </div>
+
     <div class="panel" id="pPago">
       <span class="etiqueta">¿Te pagaron con Yape o Plin? Verifica así</span>
       <ol class="pasosPago">
@@ -213,6 +235,51 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 
 <style>
 #resultado{display:none;animation:aparece .3s ease}
+.carta.ia{border:1.5px solid var(--acento-f)}
+.carta.ia h2{display:flex;align-items:center;gap:8px}
+.iaConex p{margin:0 0 10px;color:var(--tinta2);font-size:15px}
+.iaConex a{color:var(--acento);font-weight:700}
+.iaCargando{display:flex;align-items:center;gap:10px;color:var(--tinta2);padding:10px 0}
+.giro{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--acento-f);border-top-color:var(--acento);animation:gira .8s linear infinite;display:inline-block;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.iaVer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;border-radius:14px;background:var(--verde-f)}
+.iaVer.ROJO{background:var(--rojo-f)}.iaVer.AMARILLO{background:var(--ambar-f)}.iaVer.INFO{background:var(--acento-f)}
+.iaTag{font-size:12px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:6px;background:var(--carta);color:var(--verde)}
+.iaVer.ROJO .iaTag{color:var(--rojo)}.iaVer.AMARILLO .iaTag{color:var(--ambar)}.iaVer.INFO .iaTag{color:var(--acento)}
+.iaConf{margin-left:auto;font-size:13px;color:var(--tinta2);font-weight:600}
+.iaExp{margin:12px 0 6px}
+.iaPasos{margin:6px 0 10px;padding-left:22px;color:var(--tinta2)}
+.iaPasos li{margin:4px 0}
+.iaAcuerdo{font-size:14px;font-weight:600;border-radius:10px;padding:8px 12px;background:var(--verde-f);color:var(--verde)}
+.iaAcuerdo.no{background:var(--ambar-f);color:var(--ambar)}
+.iaDet{margin:10px 0 6px;font-size:14px;color:var(--tinta2)}
+.iaDet summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.iaDet a{color:var(--acento)}
+.iaChat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.burb{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.burb.yo{align-self:flex-end;background:var(--marino);color:#fff;border-bottom-right-radius:4px}
+.burb.ia{align-self:flex-start;background:var(--papel);border-bottom-left-radius:4px}
+.burb.err,.iaError{color:var(--rojo)}
+.iaEntrada{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.iaEntrada .btn{min-height:48px;padding:10px 16px;flex:none}
+.rForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 4px}
+.rForm label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.rForm label span{font-weight:400;color:var(--tinta3)}
+.rForm .ancho2{grid-column:1/-1}
+.rForm select{width:100%;border:1.5px solid var(--linea);border-radius:12px;padding:12px;background:var(--campo);font-size:16px;color:var(--tinta)}
+.rForm input[type=date]{width:100%;border:1.5px solid var(--linea);border-radius:12px;padding:11px 12px;background:var(--campo);font-size:16px;color:var(--tinta)}
+@media (max-width:560px){.rForm{grid-template-columns:minmax(0,1fr)}}
+.rPlan{list-style:none;padding:0;margin:0}
+.rPlan li{padding:10px 0;border-top:1px solid var(--linea)}
+.rPlan li:first-child{border-top:0}
+.rCuando{display:inline-block;font-size:12px;font-weight:800;color:var(--rojo);background:var(--rojo-f);border-radius:6px;padding:2px 8px;margin-right:8px}
+.rDoc{margin:10px 0}
+.rDoc .dato{font-family:inherit;font-size:15px;line-height:1.6}
+.rDocTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tEval{border-collapse:collapse;width:100%;font-size:14px}
+.tEval th,.tEval td{border-bottom:1px solid var(--linea);padding:8px 6px;text-align:left}
+.tEval th{color:var(--tinta2);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
 .progreso{height:6px;background:var(--papel);border-radius:99px;overflow:hidden;margin-top:10px}
 .progreso i{display:block;height:100%;width:0;background:var(--acento);border-radius:99px;transition:width .25s}
 .marcado{font-size:16.5px;line-height:1.75;background:var(--papel);border-radius:14px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -293,6 +360,10 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
       </div>
     </div>
     <div class="carta" id="cartaLeido" style="display:none"><h2 id="tLeido">Lo que leyó la app</h2><div class="dato" id="leido"></div></div>
+    <div class="carta ia" id="cartaIA" hidden>
+      <h2><svg class="i" viewBox="0 0 24 24" style="color:var(--acento)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>Segunda opinión: modelo de lenguaje</h2>
+      <div id="iaCuerpo"></div>
+    </div>
     <div class="carta" id="cartaMarcado" hidden><h2>Tu mensaje, revisado</h2>
       <div class="marcado" id="marcado"></div>
       <div class="leyenda"><span><i class="m-alta"></i>Alerta fuerte</span><span><i class="m-media"></i>Alerta</span><span><i class="m-bien"></i>Señal de confianza</span></div>
@@ -329,11 +400,11 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
 .kpis b{display:block;font-size:22px;color:var(--tinta)}
 .como h2{font-size:22px;margin:0 0 4px;letter-spacing:-.3px}
 .como>p{margin:0 0 14px;color:var(--tinta2)}
-.flujo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:f}
+.flujo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;counter-reset:f}
 .flujo div{background:var(--papel);border-radius:14px;padding:12px;font-size:13.5px;color:var(--tinta2);position:relative}
 .flujo b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
 .flujo div::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--marino);color:#fff;font-weight:800;font-size:13px;margin-bottom:8px}
-@media (max-width:620px){.flujo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.flujo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .metricas>div{border:1px solid var(--linea);border-radius:14px;padding:12px 14px}
 .metricas small{color:var(--tinta3);font-weight:600;font-size:12.5px}
@@ -382,7 +453,7 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
     <div id="pPaso"></div>
   </section>
 
-  <section class="carta como">
+  <section class="carta como" id="como">
     <h2>¿Cómo funciona esta IA?</h2>
     <p>Es un agente inteligente: percibe, razona con aprendizaje automático y reglas, y actúa dándote un consejo.</p>
     <div class="flujo">
@@ -390,11 +461,13 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
       <div><b>Compara</b>K-NN busca los 5 mensajes más parecidos entre <span id="nBase"></span> ejemplos.</div>
       <div><b>Revisa señales</b>13 reglas en el texto y 9 en los enlaces.</div>
       <div><b>Decide</b>Riesgo = 50 % K-NN + 50 % señales → semáforo.</div>
+      <div><b>Razona (LLM)</b>Un modelo de lenguaje recibe ese análisis, da una segunda opinión y conversa contigo.</div>
     </div>
     <div class="metricas">
       <div><small>Solo K-NN</small><div class="num"><span><b id="mK1">…</b>exactitud</span><span><b id="mK2">…</b>estafas detectadas</span></div></div>
       <div class="gana"><small>Agente (K-NN + reglas)</small><div class="num"><span><b id="mA1">…</b>exactitud</span><span><b id="mA2">…</b>estafas detectadas</span></div></div>
     </div>
+    <div id="evalIA" style="margin-top:16px"></div>
     <p class="mini">Validación cruzada de 5 partes con <span id="nBase2"></span> mensajes de ejemplo, calculada ahora en tu navegador. Puede equivocarse: es una ayuda y no reemplaza tu criterio ni a la Policía.</p>
   </section>
 
@@ -419,5 +492,8 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
 <script src="js/motor.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/prueba.js" defer></script>
+<script src="js/llm.js" defer></script>
+<script src="js/asistente.js" defer></script>
+<script src="js/respuesta.js" defer></script>
 </body>
 </html>

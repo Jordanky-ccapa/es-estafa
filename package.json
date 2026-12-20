@@ -1,7 +1,7 @@
 {
   "name": "es-estafa",
-  "version": "2.5.0",
-  "description": "Escudo anti-estafas con IA: analiza mensajes, capturas, enlaces y códigos QR con K-NN y reglas SI-ENTONCES, todo en el navegador.",
+  "version": "3.0.0",
+  "description": "Agente anti-estafas con IA híbrida: K-NN + reglas + modelo de lenguaje (Gemini) para mensajes, capturas, enlaces y QR, con plan de respuesta para víctimas.",
   "license": "MIT",
   "private": true,
   "scripts": {

@@ -173,3 +173,60 @@ describe("Resaltado de partes sospechosas (explicabilidad)", () => {
   });
   test("un mensaje normal no tiene marcas", () => assert.equal(Motor.tramosSospechosos(REGLAS, "Mañana estudiamos en la biblioteca a las 4").length, 0));
 });
+
+const LLM = require("../js/llm.js");
+describe("Módulo del modelo de lenguaje (sin red)", () => {
+  test("oculta teléfono, DNI, tarjeta, correo y código antes de enviar", () => {
+    const { texto, cambios } = LLM.redactar("Llama al 987 654 321 o +51 912345678, DNI 45678912, tarjeta 4557 8800 1234 5678, código 552-871, correo ana@mail.com, monto S/ 300");
+    for (const dato of ["987 654 321", "912345678", "45678912", "4557 8800 1234 5678", "552-871", "ana@mail.com"]) assert.ok(!texto.includes(dato), dato);
+    assert.ok(texto.includes("S/ 300"), "los montos se conservan");
+    assert.equal(cambios.length, 6);
+  });
+  test("elige un modelo estable «flash-lite» y descarta los que no generan texto", () => {
+    const m = LLM.elegirModelo([
+      { name: "models/gemini-2.5-flash", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-2.5-flash-lite", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/gemini-2.5-flash-preview-tts", supportedGenerationMethods: ["generateContent"] },
+      { name: "models/text-embedding-004", supportedGenerationMethods: ["embedContent"] }]);
+    assert.equal(m, "gemini-2.5-flash-lite");
+  });
+  test("prefiere la versión más nueva y estable", () => {
+    const m = LLM.elegirModelo(["gemini-2.0-flash-lite", "gemini-3.0-flash-lite", "gemini-3.5-flash-lite-preview"].map(n => ({ name: "models/" + n, supportedGenerationMethods: ["generateContent"] })));
+    assert.equal(m, "gemini-3.0-flash-lite");
+  });
+  test("sin modelos disponibles devuelve null", () => assert.equal(LLM.elegirModelo([]), null));
+  test("lee JSON aunque venga dentro de ```json o con texto alrededor", () => {
+    assert.deepEqual(LLM.extraerJSON('```json\n{"veredicto":"ESTAFA"}\n```'), { veredicto: "ESTAFA" });
+    assert.deepEqual(LLM.extraerJSON("Resultado: [1, 0, 1] listo"), [1, 0, 1]);
+    assert.equal(LLM.extraerJSON("sin json"), null);
+  });
+  test("normaliza respuestas incompletas o fuera de rango", () => {
+    const a = LLM.normalizarAnalisis({ veredicto: "estafa", confianza: 140, pasos: "no es lista" });
+    assert.equal(a.veredicto, "ESTAFA"); assert.equal(a.confianza, 100); assert.deepEqual(a.pasos, []);
+    assert.equal(LLM.normalizarAnalisis({ veredicto: "quizás" }).veredicto, "SOSPECHOSO");
+  });
+  test("compara el veredicto del LLM con el del motor clásico", () => {
+    assert.ok(LLM.coinciden("ROJO", "ESTAFA")); assert.ok(LLM.coinciden("AMARILLO", "SOSPECHOSO"));
+    assert.ok(LLM.coinciden("VERDE", "NORMAL")); assert.ok(!LLM.coinciden("VERDE", "ESTAFA")); assert.ok(LLM.coinciden("INFO", "COMPROBANTE"));
+  });
+  test("el prompt incluye el análisis del modelo clásico (grounding)", () => {
+    const r = Motor.agenteTexto(MODELO, REGLAS, "Mamá este es mi nuevo número, yapéame urgente");
+    const p = LLM.promptAnalisis("Mamá este es mi nuevo número, yapéame urgente", r, "texto");
+    assert.ok(/aprendizaje automático/.test(p) && /Señales activadas/.test(p) && /JSON/.test(p));
+  });
+  test("las instrucciones prohíben pedir datos sensibles", () => assert.ok(/Nunca pidas claves/.test(LLM.SISTEMA)));
+});
+
+describe("Conjunto de evaluación externo (30 mensajes que el modelo nunca vio)", () => {
+  const EVAL = require("../datos/evaluacion.json");
+  test("tiene 30 mensajes balanceados y ninguno está en los datos de entrenamiento", () => {
+    assert.equal(EVAL.length, 30); assert.equal(EVAL.filter(x => x[1] === 1).length, 15);
+    const base = new Set(BASE.map(([t]) => t));
+    assert.ok(EVAL.every(([t]) => !base.has(t)));
+  });
+  test("el agente clásico acierta al menos el 90 % y detecta todas las estafas", () => {
+    let ok = 0, tp = 0;
+    for (const [t, y] of EVAL) { const n = nivel(t); const p = n === "ROJO" || n === "AMARILLO"; if (p === (y === 1)) ok++; if (p && y) tp++; }
+    assert.ok(ok / EVAL.length >= 0.9, ok); assert.equal(tp, 15);
+  });
+});

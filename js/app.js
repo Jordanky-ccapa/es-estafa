@@ -106,6 +106,9 @@
     $("btnWsp").href = "https://wa.me/?text=" + encodeURIComponent(compartir);
     pintarTecnico();
     $("resultado").style.display = "block";
+    const textoIA = extra.leido || (r.tipo === "texto" ? $("msg").value.trim() : r.url || "");
+    $("cartaIA").hidden = true;
+    if (textoIA) window.dispatchEvent(new CustomEvent("es:analisis", { detail: { r, extra, texto: textoIA } }));
     if (!matchMedia("(min-width:1024px)").matches) $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
