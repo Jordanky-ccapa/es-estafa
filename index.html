@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="¿Es estafa?">
+<title>¿Es estafa? 2.0 — Escudo anti-estafas con IA</title>
+<meta name="claude:search" content="Herramienta web anti-estafas: la persona pega un mensaje, sube una captura, revisa un enlace o escanea un código QR, y recibe un semáforo rojo, amarillo o verde con las señales de alerta y qué hacer. Usa K-NN, reglas, OCR y lectura de QR dentro del navegador. Detector de fraude, antiphishing, verificador de enlaces y QR.">
+<style>
+:root{
+  --tinta:#14213d; --tinta2:#3a4566; --papel:#f6f3ec; --carta:#ffffff; --linea:#e2ddd0;
+  --rojo:#c0392b; --rojo-f:#fbe9e6; --ambar:#b7791f; --ambar-f:#fdf3e1; --verde:#2f7d4f; --verde-f:#e7f4ec;
+  --acento:#1f4fd1;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--papel);color:var(--tinta);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
+.envoltura{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+header{display:flex;gap:14px;align-items:center;margin:6px 0 16px}
+.escudo{width:54px;height:54px;flex:none}
+h1{font-size:32px;line-height:1.1;margin:0;letter-spacing:-.5px}
+h1 small{font-size:16px;font-weight:700;background:var(--tinta);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:6px;margin-left:4px}
+.sub{margin:2px 0 0;color:var(--tinta2);font-size:16px}
+.carta{background:var(--carta);border:1px solid var(--linea);border-radius:16px;padding:18px;margin-bottom:16px}
+.pestanas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.pestanas button{font-size:15px;padding:10px 4px;border-radius:12px;border:2px solid var(--linea);background:#fff;color:var(--tinta);font-weight:700;line-height:1.2}
+.pestanas button[aria-selected=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.pestanas span{display:block;font-size:20px}
+.panel{display:none}.panel.activo{display:block}
+label{font-weight:700;display:block;margin-bottom:8px}
+textarea,input[type=text]{width:100%;border:2px solid var(--linea);border-radius:12px;padding:14px;font:inherit;color:inherit;background:#fffdf8}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--acento)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--tinta);padding:12px 18px;cursor:pointer;background:#fff;color:var(--tinta);min-height:44px}
+button.principal{background:var(--tinta);color:#fff;flex:1;min-width:190px;font-size:19px}
+button:focus-visible,.subir:focus-within{outline:3px solid var(--acento);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.subir{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--tinta2);border-radius:12px;padding:14px;cursor:pointer;font-weight:700;color:var(--tinta2);text-align:center}
+.subir input{position:absolute;opacity:0;width:1px;height:1px}
+.o{display:flex;align-items:center;gap:10px;color:var(--tinta2);font-size:14px;margin:12px 0}
+.o::before,.o::after{content:"";flex:1;height:1px;background:var(--linea)}
+.estado{font-size:15px;color:var(--tinta2);margin-top:8px;min-height:1em}
+.ejemplos{margin-top:14px;font-size:15px;color:var(--tinta2)}
+.chip{display:inline-block;border:1px dashed var(--tinta2);border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;background:transparent;font-weight:500;font-size:15px;min-height:0}
+.guia ol{padding-left:22px;margin:8px 0 0}.guia li{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <svg class="escudo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 8 13v17c0 15 10 25 24 30 14-5 24-15 24-30V13z" fill="#14213d"/><path d="M32 18a4 4 0 0 1 4 4l-1.5 15h-5L28 22a4 4 0 0 1 4-4zm0 23a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" fill="#f6f3ec"/></svg>
+    <div>
+      <h1>¿Es estafa? <small>2.1</small></h1>
+      <p class="sub">Revisa mensajes, capturas, enlaces y códigos QR antes de caer. Todo se analiza en tu celular.</p>
+    </div>
+  </header>
+
+<style>
+.barraTec{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-4px 0 14px}
+.interruptor{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;cursor:pointer;min-height:44px}
+.interruptor input{width:22px;height:22px;accent-color:var(--tinta)}
+#btnInstalar{display:none;font-size:15px;padding:8px 14px}
+.instalar-ios{display:none;font-size:15px;background:#fff;border:1px dashed var(--tinta2);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+</style>
+  <div class="barraTec">
+    <label class="interruptor"><input type="checkbox" id="modoTec"> 🔬 Modo técnico (jurado)</label>
+    <button id="btnInstalar">📲 Instalar app</button>
+  </div>
+  <div class="instalar-ios" id="ayudaIOS">📲 <b>Instálala en tu iPhone:</b> toca <b>Compartir</b> (□↑) y luego <b>«Añadir a pantalla de inicio»</b>.</div>
+  <div class="carta">
+    <div class="pestanas" role="tablist">
+      <button role="tab" aria-selected="true" data-p="pMsg"><span>💬</span>Mensaje</button>
+      <button role="tab" aria-selected="false" data-p="pLink"><span>🔗</span>Enlace</button>
+      <button role="tab" aria-selected="false" data-p="pQR"><span>🔳</span>Código QR</button>
+      <button role="tab" aria-selected="false" data-p="pPago"><span>🧾</span>¿Me pagaron?</button>
+    </div>
+
+    <div class="panel activo" id="pMsg">
+      <label for="msg">Pega el mensaje que recibiste</label>
+      <textarea id="msg" placeholder="Ejemplo: Mamá, este es mi nuevo número. Yapéame 300 soles urgente…"></textarea>
+      <div class="o">o</div>
+      <label class="subir" for="fileCap">📷 Subir captura de pantalla del mensaje<input type="file" id="fileCap" accept="image/*"></label>
+      <div class="estado" id="estadoOCR"></div>
+      <div class="fila">
+        <button class="principal" id="btnAnalizar">Analizar mensaje</button>
+        <button id="btnLimpiar">Borrar</button>
+      </div>
+      <div class="ejemplos">Prueba con un ejemplo:<br>
+        <button class="chip" data-ej="0">Falso familiar</button>
+        <button class="chip" data-ej="1">Banco bloqueado</button>
+        <button class="chip" data-ej="2">Mensaje de la universidad</button>
+        <button class="chip" data-ej="3">Código de WhatsApp real</button>
+      </div>
+    </div>
+
+    <div class="panel" id="pLink">
+      <label for="url">Pega el enlace sospechoso (no lo abras)</label>
+      <input type="text" id="url" inputmode="url" autocomplete="off" placeholder="Ejemplo: http://yape-seguro.xyz/validar">
+      <div class="fila"><button class="principal" id="btnLink">Revisar enlace</button></div>
+      <div class="ejemplos">Ejemplos:<br>
+        <button class="chip" data-url="http://yape-seguro.xyz/validar-cuenta">yape-seguro.xyz</button>
+        <button class="chip" data-url="https://bit.ly/bcp-desbloqueo">bit.ly</button>
+        <button class="chip" data-url="https://www.viabcpp.com/login">viabcpp.com</button>
+        <button class="chip" data-url="https://www.gob.pe/sunat">gob.pe</button>
+      </div>
+    </div>
+
+    <div class="panel" id="pQR">
+      <label>Revisa un código QR antes de pagar o abrirlo</label>
+      <label class="subir" for="fileQR">🔳 Subir foto del código QR<input type="file" id="fileQR" accept="image/*"></label>
+      <div class="estado" id="estadoQR"></div>
+      <p class="sub" style="font-size:15px">Sirve para QR de pago pegados en tiendas, volantes o enviados por chat. La app lee a dónde lleva el QR <b>sin abrirlo</b>.</p>
+    </div>
+
+    <div class="panel guia" id="pPago">
+      <label>¿Te pagaron con Yape o Plin? Verifica así:</label>
+      <ol>
+        <li><b>Abre TU app</b> de Yape, Plin o tu banco y busca el movimiento. Si no aparece ahí, <b>no te pagaron</b>.</li>
+        <li><b>No confíes en una captura ni en la pantalla del cliente</b>: existen apps que fabrican comprobantes falsos idénticos a los reales.</li>
+        <li>Activa las <b>notificaciones</b> de tu app para ver cada pago al instante.</li>
+        <li>Si el cliente tiene prisa o se molesta porque verificas, <b>es una señal de alerta</b>.</li>
+        <li>Revisa que <b>tu QR</b> no tenga un sticker pegado encima. Puedes revisarlo en la pestaña «Código QR».</li>
+      </ol>
+      <p class="sub" style="font-size:15px">Esta app no analiza fotos de comprobantes a propósito: WhatsApp recomprime las imágenes y ninguna IA puede asegurar con una foto que un pago es real.</p>
+    </div>
+  </div>
+
+<style>
+#resultado{display:none}
+.veredicto{border-radius:16px;padding:20px;margin-bottom:16px;border:2px solid}
+.veredicto.ROJO{background:var(--rojo-f);border-color:var(--rojo)}
+.veredicto.AMARILLO{background:var(--ambar-f);border-color:var(--ambar)}
+.veredicto.VERDE{background:var(--verde-f);border-color:var(--verde)}
+.v-top{display:flex;gap:14px;align-items:center}
+.semaforo{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800}
+.ROJO .semaforo{background:var(--rojo)} .AMARILLO .semaforo{background:var(--ambar)} .VERDE .semaforo{background:var(--verde)}
+.v-titulo{font-size:26px;font-weight:800;margin:0;line-height:1.15}
+.v-frase{margin:4px 0 0}
+.barra{height:14px;background:rgba(20,33,61,.1);border-radius:99px;overflow:hidden;margin:16px 0 6px}
+.barra i{display:block;height:100%;width:0;border-radius:99px;transition:width .6s}
+.ROJO .barra i{background:var(--rojo)} .AMARILLO .barra i{background:var(--ambar)} .VERDE .barra i{background:var(--verde)}
+.mini{font-size:14px;color:var(--tinta2)}
+.v-botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.v-botones a,.v-botones button{font-size:15px;padding:8px 14px;border-radius:10px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+h2{font-size:20px;margin:0 0 10px}
+ul.lista{margin:0;padding:0;list-style:none}
+ul.lista li{padding:10px 0;border-top:1px solid var(--linea);overflow-wrap:anywhere}
+ul.lista li:first-child{border-top:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.tag.e{background:var(--rojo-f);color:var(--rojo)} .tag.n{background:var(--verde-f);color:var(--verde)}
+.dato{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:#faf8f2;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin-top:6px}
+</style>
+  <section id="resultado" aria-live="polite">
+    <div class="veredicto" id="veredicto">
+      <div class="v-top"><div class="semaforo" id="icono">!</div>
+        <div><p class="v-titulo" id="vTitulo"></p><p class="v-frase" id="vFrase"></p></div></div>
+      <div class="barra"><i id="barra"></i></div>
+      <div class="mini" id="vNumeros"></div>
+      <div class="v-botones">
+        <button id="btnVoz">🔊 Escuchar</button>
+        <a id="btnWsp" href="#" target="_blank" rel="noopener">📲 Avisar por WhatsApp</a>
+        <button id="btnCopiar">Copiar alerta</button>
+      </div>
+    </div>
+    <div class="carta" id="cartaLeido" style="display:none"><h2 id="tLeido">Lo que leyó la app</h2><div class="dato" id="leido"></div></div>
+    <div class="carta"><h2>¿Por qué?</h2><ul class="lista" id="senales"></ul></div>
+    <div class="carta"><h2>¿Qué hago?</h2><ul class="lista" id="consejos"></ul></div>
+    <div class="carta" id="cartaVecinos"><h2>Mensajes más parecidos que conoce la IA</h2>
+      <p class="mini" style="margin-top:-4px">El modelo K-NN compara tu mensaje con su base y mira a sus 5 «vecinos» más parecidos.</p>
+      <ul class="lista" id="vecinos"></ul></div>
+    <div class="carta tec" id="cartaTec" hidden></div>
+  </section>
+
+<style>
+.tec h2{display:flex;gap:8px;align-items:center}
+.tec h3{font-size:16px;margin:16px 0 6px}
+.tec .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#14213d;color:#f6f3ec;border-radius:10px;padding:12px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.fila-bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.fila-bar b{overflow-wrap:anywhere;font-weight:600}
+.fila-bar i{display:block;height:12px;border-radius:6px;background:var(--acento)}
+.fila-bar.e i{background:var(--rojo)} .fila-bar.n i{background:var(--verde)}
+.fila-bar span{text-align:right;font-variant-numeric:tabular-nums}
+.matriz{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:14px;max-width:360px}
+.matriz div{padding:8px;border-radius:8px;text-align:center;background:#faf8f2}
+.matriz .ok{background:var(--verde-f);color:var(--verde);font-weight:800;font-size:18px}
+.matriz .mal{background:var(--rojo-f);color:var(--rojo);font-weight:800;font-size:18px}
+.matriz .h{background:none;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpis div{background:#faf8f2;border:1px solid var(--linea);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--tinta2)}
+.kpis b{display:block;font-size:22px;color:var(--tinta)}
+.ayuda{background:var(--tinta);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.ayuda a{color:#fff}
+details summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+.pasos{counter-reset:p;padding:0;list-style:none}
+.pasos li{counter-increment:p;padding:8px 0 8px 44px;position:relative}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px}
+td,th{border:1px solid var(--linea);padding:6px 8px;text-align:left}
+th{background:#faf8f2}
+footer{font-size:15px;color:var(--tinta2);margin-top:22px}
+</style>
+  <div class="ayuda">
+    <b>Si ya caíste o tienes dudas:</b><br>
+    Policía Nacional: <a href="tel:105">105</a> · División de Estafas de la PNP por WhatsApp: <a href="https://wa.me/51980122390">980 122 390</a> · Si diste datos de tu banco o Yape, llama de inmediato a tu banco para bloquear.
+  </div>
+
+  <div class="carta">
+    <details>
+      <summary>¿Cómo funciona esta IA?</summary>
+      <ol class="pasos">
+        <li><b>Percibe:</b> recibe un texto, una captura (la lee con <b>OCR</b>, visión artificial), un enlace o un <b>código QR</b>.</li>
+        <li><b>Compara (K-NN):</b> convierte el texto en números (TF-IDF) y busca los 5 mensajes más parecidos entre <span id="nBase"></span> mensajes etiquetados.</li>
+        <li><b>Revisa señales (reglas SI-ENTONCES):</b> 13 señales en el texto y 9 en los enlaces: acortadores, dominios que imitan a bancos, sin HTTPS, terminaciones raras…</li>
+        <li><b>Decide y aconseja:</b> riesgo = 50 % K-NN + 50 % señales. SI riesgo ≥ 60 % ENTONCES 🔴; SI 35–60 % ENTONCES 🟡; SI NO 🟢.</li>
+      </ol>
+      <table>
+        <tr><th>Validación cruzada (5 partes, calculada ahora en tu navegador)</th><th>Exactitud</th><th>Detecta estafas</th></tr>
+        <tr><td>Solo K-NN</td><td id="mK1">…</td><td id="mK2">…</td></tr>
+        <tr><td>Agente (K-NN + reglas)</td><td><b id="mA1">…</b></td><td><b id="mA2">…</b></td></tr>
+      </table>
+      <p class="mini">Medido con <span id="nBase2"></span> mensajes de ejemplo. Puede equivocarse: es una ayuda y no reemplaza tu criterio ni a la Policía.</p>
+    </details>
+  </div>
+
+  <footer>
+    🔒 <b>Privacidad:</b> tus mensajes, capturas y QR se analizan dentro de tu propio celular o computadora. No se envían ni se guardan en ningún servidor.<br>
+    <span id="ver"></span> · Proyecto final de Introducción a la Inteligencia Artificial (IACD202) · Universidad Nacional del Altiplano · Jordanky Rodrigo Ccapa Pacumbia · 2026
+  </footer>
+</div>
+
+<script src="lib/jsQR.js" defer></script>
+<script src="lib/tesseract.min.js" defer></script>
+<script src="js/motor.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

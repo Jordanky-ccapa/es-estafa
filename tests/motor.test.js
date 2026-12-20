@@ -1,0 +1,112 @@
+// Pruebas automáticas del motor de IA. Ejecutar con:  node --test tests/
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const Motor = require("../js/motor.js");
+const BASE = require("../datos/mensajes.json");
+const REGLAS = require("../datos/reglas.json");
+const MODELO = Motor.entrenar(BASE);
+const nivel = t => Motor.agenteTexto(MODELO, REGLAS, t).nivel;
+const nivelEnlace = u => Motor.agenteEnlace(u).nivel;
+const ids = u => Motor.analizarEnlace(u).senales.map(s => s.id);
+
+describe("Datos", () => {
+  test("hay 230 mensajes etiquetados con 0 o 1", () => {
+    assert.equal(BASE.length, 230);
+    assert.ok(BASE.every(([t, y]) => typeof t === "string" && t.length > 5 && (y === 0 || y === 1)));
+  });
+  test("las clases están balanceadas (entre 45 % y 55 % de estafas)", () => {
+    const p = BASE.filter(([, y]) => y === 1).length / BASE.length;
+    assert.ok(p > 0.45 && p < 0.55, `proporción: ${p}`);
+  });
+  test("todas las reglas tienen una expresión regular válida", () => {
+    for (const r of REGLAS) assert.doesNotThrow(() => new RegExp(r.patron), r.id);
+  });
+});
+
+describe("Preprocesamiento", () => {
+  test("quita tildes, pasa a minúsculas y marca números, montos y enlaces", () => {
+    const t = Motor.limpiar("Yapéame S/ 300 URGENTE en bit.ly/abc, código 123");
+    assert.ok(t.includes("yapeame") && t.includes("dinerox") && t.includes("urlx") && t.includes("numx") && t.includes("urgente"));
+  });
+  test("elimina palabras vacías y palabras cortas", () => {
+    assert.deepEqual(Motor.limpiar("de la en y a mi tu"), []);
+  });
+});
+
+describe("K-NN", () => {
+  test("devuelve 5 vecinos ordenados de mayor a menor similitud", () => {
+    const r = Motor.knn(MODELO, "Mamá cambié de número, yapéame urgente");
+    assert.equal(r.vecinos.length, 5);
+    for (let i = 1; i < 5; i++) assert.ok(r.vecinos[i - 1][0] >= r.vecinos[i][0]);
+  });
+  test("la probabilidad está entre 0 y 1", () => {
+    const { p } = Motor.knn(MODELO, "hola cómo estás");
+    assert.ok(p >= 0 && p <= 1);
+  });
+  test("un mensaje idéntico a uno de la base tiene similitud ≈ 1", () => {
+    const r = Motor.knn(MODELO, BASE[0][0]);
+    assert.ok(r.vecinos[0][0] > 0.99);
+  });
+});
+
+describe("Agente: mensajes de estafa → ROJO o AMARILLO", () => {
+  const estafas = [
+    "Hola ma, este es mi nuevo número. No me llames, yapéame 300 soles urgente",
+    "BCP: su cuenta fue bloqueada, ingrese a bcp-seguro.xyz y confirme su clave",
+    "Felicidades ganaste un celular, paga 30 soles de envío para recibirlo",
+    "Serpost: su paquete está retenido, pague 20 soles de aduana para liberarlo",
+    "Gana 500 soles diarios desde casa dando likes, cupos limitados",
+    "Préstamo sin Infocorp, envía foto de tu DNI por ambos lados",
+    "Te envié un código por error, me lo pasas porfa?",
+    "Yape: tiene un reembolso, ingrese su número de tarjeta para recibirlo",
+  ];
+  for (const t of estafas) test(t.slice(0, 50), () => assert.notEqual(nivel(t), "VERDE"));
+  test("el falso familiar con 4 señales sale ROJO", () => assert.equal(nivel(estafas[0]), "ROJO"));
+});
+
+describe("Agente: mensajes normales → VERDE", () => {
+  const normales = [
+    "Chicos el profe dijo que la exposición es el lunes en el aula 102",
+    "Ma ya llegué bien a Juliaca, el viaje estuvo tranquilo",
+    "Tu código de WhatsApp es 552-871. No compartas este código con nadie",
+    "Vamos a jugar fulbito el sábado?",
+    "Recordatorio: su cita médica es el jueves a las 9 am",
+  ];
+  for (const t of normales) test(t.slice(0, 50), () => assert.equal(nivel(t), "VERDE"));
+});
+
+describe("Analizador de enlaces", () => {
+  test("yape-seguro.xyz imita a Yape → ROJO", () => { assert.equal(nivelEnlace("http://yape-seguro.xyz/validar"), "ROJO"); assert.ok(ids("http://yape-seguro.xyz").includes("imita")); });
+  test("viabcpp.com (una letra cambiada) imita a BCP", () => assert.ok(ids("https://www.viabcpp.com/login").includes("imita")));
+  test("interbank-validacion.com → ROJO", () => assert.equal(nivelEnlace("https://interbank-validacion.com"), "ROJO"));
+  test("bit.ly se detecta como acortador", () => assert.ok(ids("https://bit.ly/abc").includes("acortador")));
+  test("una dirección IP se detecta", () => assert.ok(ids("http://192.168.1.5/yape").includes("ip")));
+  test("el truco de la arroba se detecta", () => assert.ok(ids("https://www.bcp.com.pe@estafa.xyz/").includes("arroba")));
+  test("punycode se detecta", () => assert.ok(ids("https://xn--ape-mdd.com").includes("punycode")));
+  test("http sin s se detecta", () => assert.ok(ids("http://tienda-ejemplo.com").includes("http")));
+  for (const u of ["https://www.gob.pe/sunat", "https://www.viabcp.com", "https://yape.com.pe", "https://meet.google.com/abc-defg-hij", "https://www.interbank.pe"])
+    test(`dominio oficial ${u} → VERDE`, () => assert.equal(nivelEnlace(u), "VERDE"));
+  test("extrae enlaces de un texto", () => {
+    const enl = Motor.extraerEnlaces("entra a yape-seguro.xyz/x o a https://bit.ly/a.");
+    assert.equal(enl.length, 2);
+    assert.ok(enl.includes("yape-seguro.xyz/x") && enl.includes("https://bit.ly/a"));
+  });
+  test("distancia de Levenshtein", () => { assert.equal(Motor.levenshtein("yape", "yapee"), 1); assert.equal(Motor.levenshtein("bcp", "bcp"), 0); });
+});
+
+describe("QR de pago (EMVCo)", () => {
+  const tlv = c => c.map(([k, v]) => k + String(v.length).padStart(2, "0") + v).join("");
+  test("lee el nombre y la ciudad del comercio", () => {
+    const qr = tlv([["00", "01"], ["01", "11"], ["52", "5411"], ["53", "604"], ["58", "PE"], ["59", "BODEGA DONA ROSA"], ["60", "JULIACA"], ["63", "ABCD"]]);
+    assert.deepEqual(Motor.leerEMV(qr), { nombre: "BODEGA DONA ROSA", ciudad: "JULIACA", monto: "" });
+  });
+  test("un texto que no es QR de pago devuelve null", () => assert.equal(Motor.leerEMV("http://hola.com"), null));
+});
+
+describe("Evaluación del modelo (validación cruzada 5 partes)", () => {
+  const cv = Motor.validacionCruzada(BASE, REGLAS, 5);
+  test("el agente supera el 85 % de exactitud", () => assert.ok(cv.agente.exactitud >= 0.85, cv.agente.exactitud));
+  test("el agente detecta al menos el 85 % de las estafas (sensibilidad)", () => assert.ok(cv.agente.sensibilidad >= 0.85, cv.agente.sensibilidad));
+  test("el agente (K-NN + reglas) es mejor que K-NN solo", () => assert.ok(cv.agente.exactitud > cv.knn.exactitud));
+  test("la matriz de confusión suma 230", () => { const a = cv.agente; assert.equal(a.tp + a.fn + a.fp + a.tn, 230); });
+});

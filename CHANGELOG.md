@@ -1,0 +1,20 @@
+# Historial de versiones
+
+## v2.1.0 — App de nivel profesional
+- 🔬 **Modo técnico** para el jurado: tokens, pesos TF-IDF, vecinos K-NN, reglas activadas, fórmula del riesgo con números y matriz de confusión calculada en vivo.
+- 📲 **App instalable (PWA)** en iPhone y Android, con ícono propio y funcionamiento **sin internet** (service worker).
+- 🧱 Código separado en módulos: `motor.js` (IA) y `app.js` (interfaz); datos en `datos/`.
+- ✅ **43 pruebas automáticas** y GitHub Actions que las ejecuta en cada cambio.
+
+## v2.0.0 — Escudo anti-estafas
+- 📷 Lectura de **capturas de pantalla** con OCR (Tesseract.js) dentro del navegador.
+- 🔗 **Analizador de enlaces** con 9 reglas (imitación de marcas con distancia de Levenshtein, acortadores, terminaciones raras, http, IP, punycode, «@»).
+- 🔳 **Escáner de QR** (jsQR): enlaces peligrosos y QR de pago (EMVCo) con el nombre del destinatario.
+- 🧾 Guía «¿Me pagaron?»: se descartó a propósito el análisis forense de comprobantes por no ser fiable.
+- Botones «Avisar por WhatsApp» y «Copiar alerta».
+- Corrección: fallo de Tesseract.js 5.1.1 al cargar el idioma desde memoria (`data` → `code`).
+
+## v1.0.0 — Primer prototipo
+- Detector de mensajes con TF-IDF + K-NN (k = 5) y 13 reglas SI-ENTONCES.
+- 230 mensajes etiquetados; validación cruzada; semáforo, explicación, consejos y voz.
+- Cuaderno de Google Colab con scikit-learn.

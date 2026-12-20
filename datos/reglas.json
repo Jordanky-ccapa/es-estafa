@@ -1,0 +1,106 @@
+[
+ {
+  "id": "aviso",
+  "nombre": "Aviso de seguridad legítimo",
+  "patron": "(no compartas|no lo compartas|nunca te pediremos|nunca le pediremos)",
+  "peso": -3,
+  "explica": "El mensaje te advierte que NO compartas tu código: así escriben las empresas reales.",
+  "consejo": ""
+ },
+ {
+  "id": "codigo",
+  "nombre": "Pide código, clave o datos de tarjeta",
+  "patron": "(codigo|clave|contrasena|token|cvv|16 digitos|numero de tarjeta|ingresa tu tarjeta|valida tu tarjeta|ingrese su numero de tarjeta)",
+  "peso": 2,
+  "explica": "Ningún banco, Yape ni WhatsApp te pide códigos o claves por mensaje.",
+  "consejo": "Nunca compartas códigos que te llegan por SMS ni tus claves."
+ },
+ {
+  "id": "secreto",
+  "nombre": "Te pide no llamar o guardar secreto",
+  "patron": "(no le digas|no le cuentes|no me llames|no puedo (hablar|contestar|llamar))",
+  "peso": 2,
+  "explica": "El estafador evita que verifiques su identidad con una llamada.",
+  "consejo": "Llama al número ANTIGUO de tu familiar o a otro pariente para confirmar."
+ },
+ {
+  "id": "adelanto",
+  "nombre": "Pide pagar antes para recibir algo",
+  "patron": "(paga|pague|pagar|deposite|abona|solo paga|el pago).{0,45}(envio|aduana|arancel|comision|seguro|impuesto|tramite|inscripcion|reserva|garantia|placa|gestion|liberar|desembolso|tasa|adelantado)|(adelanto|pago adelantado|garantia antes)",
+  "peso": 2,
+  "explica": "Si tienes que pagar para recibir un premio, préstamo o paquete, casi siempre es estafa.",
+  "consejo": "No pagues comisiones por adelantado a desconocidos."
+ },
+ {
+  "id": "datos",
+  "nombre": "Pide tu DNI o datos personales",
+  "patron": "(foto de (tu|su) dni|dni por ambos lados|registre su dni|ingrese su dni|ingresa tus datos|confirme sus datos|actualice sus datos|actualiza tus datos|datos bancarios|ingrese sus datos|tus datos aqui|actualicelos)",
+  "peso": 2,
+  "explica": "Con tu DNI y datos pueden sacar préstamos o robar tus cuentas a tu nombre.",
+  "consejo": "No envíes foto de tu DNI ni datos por enlaces o chats."
+ },
+ {
+  "id": "prestamo",
+  "nombre": "Préstamo fácil sin requisitos",
+  "patron": "(sin infocorp|sin revisar infocorp|sin aval|sin requisitos|preaprobado|prestamo(s)? (rapido|inmediato))",
+  "peso": 2,
+  "explica": "Los préstamos reales evalúan tu historial; los 'sin requisitos' suelen cobrar y desaparecer.",
+  "consejo": "Solo pide préstamos en entidades supervisadas por la SBS."
+ },
+ {
+  "id": "numero",
+  "nombre": "Dice tener un número nuevo",
+  "patron": "(nuevo numero|numero nuevo|cambie de (numero|cel)|este es mi numero|otro numero|de este numero|se me malogro)",
+  "peso": 1,
+  "explica": "El 'falso familiar' es de las estafas más comunes por WhatsApp.",
+  "consejo": "Confirma llamando o con una pregunta que solo tu familiar sepa."
+ },
+ {
+  "id": "dinero",
+  "nombre": "Pide dinero o transferencia",
+  "patron": "(yapea|yapees|yapeame|deposita|depositame|depositar|transfier|plin|prestas|prestar|pasame|devuelvemelos|envia dinero)",
+  "peso": 1,
+  "explica": "Pedir dinero por chat no siempre es estafa, pero es la meta final de casi todas.",
+  "consejo": "Antes de enviar dinero, verifica por otro medio quién lo pide."
+ },
+ {
+  "id": "urgencia",
+  "nombre": "Te apura",
+  "patron": "(urgente|inmediat|hoy mismo|ultimo aviso|\\d+ horas|antes de las|vence hoy|solo hoy|cupos limitados|quedan|ya mismo|sin falta|hoy o |sera (eliminad|cortad|bloquead|suspendid))",
+  "peso": 1,
+  "explica": "La prisa es un truco para que no pienses ni consultes.",
+  "consejo": "Tómate tu tiempo: lo urgente casi nunca es real en estos mensajes."
+ },
+ {
+  "id": "enlace",
+  "nombre": "Trae un enlace",
+  "patron": "(https?://|www\\.|bit\\.ly|\\.(com|net|xyz|click|info|online)|enlace|link|haga clic|ingrese aqui|ingresa aqui|clic)",
+  "peso": 1,
+  "explica": "Los enlaces falsos copian páginas de bancos para robar tus datos.",
+  "consejo": "No abras enlaces; entra a la app oficial escribiéndola tú mismo."
+ },
+ {
+  "id": "premio",
+  "nombre": "Promete premio o bono",
+  "patron": "(ganaste|ganador|has ganado|ha ganado|premio|sorteo|felicidades|felicitaciones|regalo|bono|seleccionado|beneficiado|gratis)",
+  "peso": 1,
+  "explica": "Nadie regala premios por sorteos en los que no participaste.",
+  "consejo": "Desconfía de premios que no esperabas."
+ },
+ {
+  "id": "bloqueo",
+  "nombre": "Amenaza con bloqueo o castigo",
+  "patron": "(bloquead|suspendid|desactivad|eliminad|anulad|cortad|caduco|vencio|sera cerrad|embargo|captura|citacion|reportado|publicamos)",
+  "peso": 1,
+  "explica": "El miedo a perder tu cuenta o a una multa te hace actuar sin pensar.",
+  "consejo": "Llama tú a la entidad por su número oficial para verificar."
+ },
+ {
+  "id": "facil",
+  "nombre": "Dinero fácil o inversión milagrosa",
+  "patron": "(gana numx|ganar dinero|diarios|al dia solo|desde casa|duplica|triplica|inversion|criptomoneda|ganancias|sin experiencia|part time|trabajo virtual|trabajo remoto|dando likes|calificando)",
+  "peso": 1,
+  "explica": "Si suena demasiado bueno para ser verdad, probablemente no lo es.",
+  "consejo": "Ningún trabajo real te cobra por inscribirte."
+ }
+]

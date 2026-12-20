@@ -1,0 +1,7 @@
+Bibliotecas de terceros incluidas (copias locales, sin cambios salvo lo indicado):
+
+- tesseract.js 5.1.1 (tesseract.min.js, worker.min.js) — Apache License 2.0 — https://github.com/naptha/tesseract.js
+  Cambio: en worker.min.js, al iniciar con datos de idioma en memoria se usa `code` en lugar de `data` como nombre del idioma.
+- tesseract.js-core 5 (core/*.wasm.js) — Apache License 2.0 — https://github.com/naptha/tesseract.js-core
+- jsQR 1.4.0 — Apache License 2.0 — https://github.com/cozmo/jsQR
+- Modelo de idioma español (lang/, @tesseract.js-data/spa 4.0.0_best_int, guardado en base64) — Apache License 2.0
