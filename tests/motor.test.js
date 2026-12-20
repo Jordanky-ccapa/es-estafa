@@ -123,3 +123,27 @@ describe("Comprobantes de pago (fotos reales de Yape leídas con OCR)", () => {
   test("pedir devolver un yapeo «por error» sigue siendo sospechoso", () =>
     assert.notEqual(nivel("Hola, te yapeé 100 soles por equivocación, por favor devuélvemelos a este número, te mando la captura"), "VERDE"));
 });
+
+describe("Mensajes del Modo prueba (la app debe acertarlos todos para que la prueba con personas sea justa)", () => {
+  const SET_A = [
+    ["Mamita soy yo, se me cayó el celular al agua y estoy usando el de un amigo. Necesito que me yapees 250 para pagar algo urgente, no me llames que no tiene saldo", 1],
+    ["Ma, ya salí de clases, llego a la casa como a las 7. ¿Hay algo para cenar?", 0],
+    ["Interbank: Su tarjeta ha sido bloqueada temporalmente. Para reactivarla ingrese a interbank-seguridad.online y valide sus datos", 1],
+    ["Hola, te escribe la tienda donde compraste la licuadora. Tu pedido llega mañana entre 9 y 1. Gracias por tu compra", 0],
+    ["¡Felicidades! Su número fue elegido en el sorteo navideño de Plaza Vea. Para recibir su premio de S/ 2,000 deposite 50 soles de trámite", 1],
+    ["Hermano, el profe movió la práctica para el jueves, avisa a los demás del grupo", 0]
+  ];
+  const SET_B = [
+    ["Olva Courier: tu paquete no pudo ser entregado. Paga S/ 5.90 de reprogramación aquí: olva-envios.xyz/pago", 1],
+    ["Hija, ya te deposité para tu pasaje, revisa tu cuenta y avísame cuando llegues", 0],
+    ["Trabaja desde tu celular dando likes a videos de YouTube. Ganas 40 soles por tarea y retiras por Yape. Escríbenos", 1],
+    ["Recordatorio del centro de salud: su cita de control es el lunes a las 8 am. Traiga su DNI", 0],
+    ["Hola, por error te mandé un código de 6 números a tu celular, ¿me lo puedes pasar? Es para recuperar mi cuenta", 1],
+    ["¿Vamos a la feria de Juliaca el domingo? Dicen que hay buenas ofertas", 0]
+  ];
+  for (const [texto, y] of [...SET_A, ...SET_B])
+    test((y ? "estafa: " : "normal: ") + texto.slice(0, 45), () => {
+      const n = nivel(texto);
+      assert.equal(n === "ROJO" || n === "AMARILLO", y === 1);
+    });
+});

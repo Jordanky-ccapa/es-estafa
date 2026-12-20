@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## v2.4.0 — Modo prueba con personas
+- 🧪 **Modo prueba**: evaluación antes/después con personas reales. Cada participante clasifica 6 mensajes sin ayuda y 6 con la app; luego califica la facilidad de uso y si la usaría.
+- Contrabalanceo: los dos conjuntos de mensajes se alternan entre participantes para que su dificultad no sesgue el resultado.
+- Sin nombres: solo grupo de edad y respuestas, guardados en el navegador. Botón «Copiar resultados» para el informe.
+- 12 pruebas automáticas nuevas (60 en total).
+
 ## v2.3.1 — Actualizaciones automáticas
 - 🔄 El service worker ahora busca primero la versión nueva (con internet) y la página se recarga sola cuando hay una actualización. Antes, los celulares seguían mostrando la versión guardada.
 

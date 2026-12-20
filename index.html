@@ -56,6 +56,11 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .radar .onda{transform-origin:75px 75px;animation:pulso 2.8s ease-out infinite;opacity:0}
 .radar .onda:nth-child(2){animation-delay:.9s}.radar .onda:nth-child(3){animation-delay:1.8s}
 @keyframes pulso{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.btnPrueba{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.btnPrueba:hover{background:rgba(255,255,255,.2)}
+.btnPrueba .corto{display:none}
+.marca{white-space:nowrap}
+@media (max-width:460px){.marca span{display:none}.interruptor{font-size:0;gap:0}.btnPrueba{padding:8px 10px}}
 #btnInstalar{display:none;background:#fff;color:var(--tinta);border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
 @media (max-width:560px){.heroCuerpo{grid-template-columns:minmax(0,1fr) 92px;padding-bottom:80px}.radar{width:92px;height:92px}.hero h1{font-size:38px}}
 </style>
@@ -68,6 +73,7 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
       </div>
       <div style="display:flex;gap:10px;align-items:center">
         <button id="btnInstalar">Instalar app</button>
+        <button id="btnPrueba" class="btnPrueba">Modo prueba</button>
         <label class="interruptor"><input type="checkbox" id="modoTec" aria-label="Modo técnico"> Modo técnico</label>
       </div>
     </div>
@@ -300,6 +306,38 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
 .ayuda p{margin:0;font-size:14px;color:#c8d0ea}
 footer{font-size:13.5px;color:var(--tinta2);text-align:center;padding:8px 8px 0;line-height:1.7}
 </style>
+<style>
+body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!important}
+#prueba ul.lista li{padding-left:0}#prueba ul.lista li::before{display:none}
+#prueba .pTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+#prueba h2{margin:0;font-size:22px;letter-spacing:-.3px}
+.pIntro{color:var(--tinta2);margin:6px 0 14px}
+.pH{font-size:17px;margin:20px 0 8px}
+.pEtapa{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--acento);background:var(--acento-f);border-radius:6px;padding:3px 8px}
+.pProg{height:6px;background:var(--papel);border-radius:99px;margin:12px 0 16px;overflow:hidden}
+.pProg i{display:block;height:100%;background:var(--acento);border-radius:99px;transition:width .3s}
+.pBurbuja{background:#e7f8ec;border-radius:4px 18px 18px 18px;padding:14px 16px;font-size:17px;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.06);max-width:560px}
+.pAyuda{margin-top:12px;border-radius:14px;padding:12px 14px;border-left:5px solid var(--verde);background:var(--verde-f);font-size:15px}
+.pAyuda.ROJO{border-color:var(--rojo);background:var(--rojo-f)} .pAyuda.AMARILLO{border-color:var(--ambar);background:var(--ambar-f)}
+.pAyuda ul{margin:6px 0 0;padding-left:20px;color:var(--tinta2)}
+.pPregunta{font-weight:800;font-size:18px;margin:18px 0 10px}
+.pResp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pResp .pSi{background:var(--rojo);color:#fff} .pResp .pNo{background:var(--verde);color:#fff}
+.pCheck{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+.pCheck input{width:22px;height:22px;accent-color:var(--acento)}
+.chip.sel{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.pComp{display:grid;gap:10px}
+.pComp>div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.pBar{height:16px;background:var(--papel);border-radius:8px;overflow:hidden}
+.pBar i{display:block;height:100%;background:var(--tinta3);border-radius:8px}
+.pComp .con .pBar i{background:var(--verde)}
+.pComp b{text-align:right;font-size:16px}
+</style>
+  <section class="carta" id="prueba" hidden aria-label="Modo prueba con personas">
+    <div class="pTop"><h2>Modo prueba con personas</h2><button class="btn sec" id="pCerrar" style="min-height:40px;padding:8px 14px">Salir</button></div>
+    <div id="pPaso"></div>
+  </section>
+
   <section class="carta como">
     <h2>¿Cómo funciona esta IA?</h2>
     <p>Es un agente inteligente: percibe, razona con aprendizaje automático y reglas, y actúa dándote un consejo.</p>
@@ -336,5 +374,6 @@ footer{font-size:13.5px;color:var(--tinta2);text-align:center;padding:8px 8px 0;
 <script src="lib/tesseract.min.js" defer></script>
 <script src="js/motor.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/prueba.js" defer></script>
 </body>
 </html>
