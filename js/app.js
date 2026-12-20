@@ -298,5 +298,5 @@ SI NO → VERDE        ⇒  ${r.nivel}</div>`;
     } catch (e) { }
   }
 
-  window.__app = { Motor, MODELO, REGLAS, BASE, revisarQR };
+  window.__app = { Motor, MODELO, REGLAS, BASE, revisarQR, mostrar };
 })();

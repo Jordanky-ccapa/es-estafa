@@ -1,7 +1,7 @@
 # 🛡️ ¿Es estafa? — Agente anti-estafas con IA híbrida
 
 [![Pruebas del motor de IA](../../actions/workflows/pruebas.yml/badge.svg)](../../actions/workflows/pruebas.yml)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-3.0.1-14213d)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-3.1.0-14213d)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2f7d4f)
 ![Privacidad](https://img.shields.io/badge/datos-100%25%20en%20el%20navegador-c0392b)
 
@@ -34,7 +34,8 @@ Los más afectados son los adultos mayores, los padres de familia y los comercia
 | 🧾 «¿Me pagaron?» | Guía | Verificar en **tu** app, no en la captura |
 | 🖍️ Mensaje revisado | Resalta dentro del texto las frases que activaron cada regla | Explicabilidad visual: rojo, ámbar y verde |
 | 🧪 Modo prueba | Evaluación antes/después con personas: 6 mensajes sin ayuda y 6 con la app, más una encuesta | % de aciertos sin y con la app, facilidad de uso y comentarios |
-| 🤖 Segunda opinión (LLM) | Gemini recibe el análisis del motor clásico (*grounding*) y devuelve táctica, explicación simple y pasos; luego conversa con la persona | Veredicto del LLM, si coincide con el K-NN y chat |
+| 🤖 Agente LLM con herramientas | Gemini trabaja como **agente con *function calling***: decide qué herramientas de la app usar (`revisar_mensaje` → K-NN + reglas, `analizar_enlace`, `buscar_casos_parecidos`, `sitio_oficial`, `plan_si_ya_caiste`), la app las ejecuta en el navegador y le devuelve el resultado | Veredicto, táctica, **traza de cada herramienta usada**, si coincide con el K-NN y chat (también en quechua y aimara) |
+| 🎙️ Audio de WhatsApp | Gemini (multimodal) transcribe la nota de voz → el texto pasa por el motor clásico y el agente | Transcripción + veredicto híbrido |
 | 🆘 «¿Ya caíste?» | Plan de acción por urgencia según el caso (dinero, datos, compra, WhatsApp, enlace) | Pasos + relato para la denuncia, mensaje al banco y aviso a la familia; el LLM puede mejorar la redacción |
 | 🔬 Modo técnico | Muestra tokens, pesos TF-IDF, vecinos, reglas, fórmula y matriz de confusión **en vivo** | Explicabilidad para el jurado |
 
@@ -60,7 +61,11 @@ flowchart LR
         R --> F
         A --> F
         F --> G[Ocultar datos personales<br/>teléfono, DNI, tarjeta, códigos]
-        G --> LLM[Modelo de lenguaje Gemini<br/>segunda opinión con grounding]
+        G --> LLM[Agente LLM Gemini<br/>function calling]
+        LLM -. llama .-> K
+        LLM -. llama .-> A
+        LLM -. llama .-> H[sitio_oficial · casos parecidos<br/>plan_si_ya_caiste]
+        AU[🎙️ Audio] --> LLM2[Gemini multimodal<br/>transcripción] --> T
     end
     subgraph X[Actuadores]
         F --> V[🔴🟡🟢 Semáforo]
@@ -145,7 +150,8 @@ No necesita instalar dependencias: todo está incluido.
 ## Ética y privacidad
 
 - 🔒 **Nada sale del celular sin permiso:** el motor clásico trabaja en el navegador, sin servidor, cuentas ni base de datos. El modelo de lenguaje es **opcional**: usa la clave del propio usuario y, antes de enviar, la app **oculta teléfonos, DNI, tarjetas, correos y códigos** (se puede ver exactamente qué se envió).
-- El LLM tiene instrucciones de no pedir datos sensibles, no inventar teléfonos ni leyes y recomendar solo canales oficiales.
+- El LLM tiene instrucciones de no pedir datos sensibles, no inventar teléfonos ni leyes y recomendar solo canales oficiales. Para datos verificables (sitios oficiales, planes de respuesta) **usa herramientas de la app en vez de su memoria**.
+- Los **audios** no se pueden anonimizar: la app avisa antes de enviarlos y pide confirmación. Las explicaciones en quechua y aimara llevan el aviso de traducción automática.
 - Los enlaces y QR se revisan **sin abrirlos**.
 - **A propósito, no intenta detectar si un comprobante de Yape es falso:** WhatsApp recomprime las imágenes y ninguna foto puede probar un pago. La app enseña a verificar en la propia app.
 - Siempre recuerda que es una ayuda y no reemplaza el criterio de la persona ni a la Policía (105).

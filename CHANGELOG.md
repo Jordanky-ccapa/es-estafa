@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## v3.1.0 — 20/12/2026
+- **Agente de IA con herramientas (function calling):** Gemini decide qué herramientas de la app usar —`revisar_mensaje` (K-NN + reglas), `analizar_enlace`, `buscar_casos_parecidos`, `sitio_oficial` y `plan_si_ya_caiste`—, la app las ejecuta en el navegador y muestra la traza paso a paso. Si el modelo no admite herramientas, vuelve al análisis directo.
+- **Audios de WhatsApp (multimodal):** subir una nota de voz; Gemini la transcribe y el texto pasa por el motor clásico y el agente. Incluye un audio de ejemplo y aviso de privacidad.
+- **Quechua y aimara:** el chat explica el mensaje en ambas lenguas, con aviso de traducción automática.
+- 9 pruebas nuevas (88 en total).
+
 ## v3.0.1 — 20/12/2026
 - **Tolerancia a fallos del modelo de lenguaje:** si Gemini responde 503 (servidores saturados), la app reintenta y luego cambia sola a otro modelo disponible con la misma clave. Muestra qué modelo respondió.
 - Mensajes de error de Gemini en español (500/502/503/504/404).

@@ -90,10 +90,10 @@ svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <div class="heroCuerpo">
       <div>
         <h1>¿Es <em>estafa</em>?<br>Revísalo antes de caer.</h1>
-        <p>Un agente con aprendizaje automático y un modelo de lenguaje revisa mensajes, capturas, enlaces y códigos QR, te explica por qué y te ayuda a actuar si ya caíste.</p>
+        <p>Un agente de IA que combina aprendizaje automático y un modelo de lenguaje con herramientas revisa mensajes, capturas, audios, enlaces y códigos QR, te explica por qué y te ayuda a actuar si ya caíste.</p>
         <div class="stats">
           <div><b id="statExact">89,6 %</b>de aciertos</div>
-          <div><b>4</b>tipos de revisión</div>
+          <div><b>5</b>tipos de revisión</div>
           <div><b>0</b>datos enviados</div>
           <button class="iaChip" id="iaChip" type="button">IA sin conectar</button>
         </div>
@@ -166,7 +166,11 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
       <label class="etiqueta" for="msg">Pega el mensaje que recibiste</label>
       <textarea id="msg" placeholder="Ejemplo: Mamá, este es mi nuevo número. Yapéame 300 soles urgente…"></textarea>
       <div class="o">o</div>
-      <label class="subir" for="fileCap"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir captura de pantalla<input type="file" id="fileCap" accept="image/*"></label>
+      <div class="subirFila">
+        <label class="subir" for="fileCap"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir captura<input type="file" id="fileCap" accept="image/*"></label>
+        <label class="subir" for="fileAud"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Subir audio<input type="file" id="fileAud" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac"></label>
+      </div>
+      <div id="audCon"></div>
       <div class="progreso" id="progOCR" hidden><i></i></div>
       <div class="estado" id="estadoOCR" aria-live="polite"></div>
       <div class="fila">
@@ -175,6 +179,7 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
       </div>
       <div class="ejemplos"><small>Prueba un ejemplo</small>
         <div class="chips">
+          <button class="chip" id="ejAudio">🎙️ Audio: llamada del «banco»</button>
           <button class="chip" data-ej="0">Falso familiar</button>
           <button class="chip" data-ej="1">Banco bloqueado</button>
           <button class="chip" data-ej="2">Mensaje de la universidad</button>
@@ -260,6 +265,21 @@ textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acento);bo
 .burb.yo{align-self:flex-end;background:var(--marino);color:#fff;border-bottom-right-radius:4px}
 .burb.ia{align-self:flex-start;background:var(--papel);border-bottom-left-radius:4px}
 .burb.err,.iaError{color:var(--rojo)}
+.subirFila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subirFila .subir{padding:14px 8px;white-space:nowrap;gap:8px}
+.audAviso audio{width:100%;margin:4px 0 8px}
+.audAviso{margin-top:10px;border:1px solid var(--borde-sub);border-radius:14px;padding:12px 14px;background:var(--campo)}
+.audAviso p{margin:0 0 6px}
+#audCon .iaCargando,#audCon .iaConex{margin-top:10px}
+.iaTrazaCaja{margin:12px 0 4px;border:1px solid var(--borde-sub);border-radius:14px;padding:10px 14px;background:var(--campo)}
+.iaTrazaT{font-weight:700;font-size:14.5px;margin-bottom:4px}
+.iaTraza{list-style:none;margin:6px 0 4px;padding:0;counter-reset:paso}
+.iaTraza li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;padding:5px 0;border-top:1px dashed var(--borde-sub);color:var(--tinta2);overflow-wrap:anywhere}
+.iaTraza li:first-child{border-top:0}
+.iaTraza li b{color:var(--tinta)}
+.iaTraza .hIc{flex:none;width:22px;text-align:center}
+.iaTraza.vivo{margin-top:10px}
+.burbHerr{margin-top:8px;font-size:12.5px;color:var(--tinta3, var(--tinta2));border-top:1px dashed var(--borde-sub);padding-top:6px}
 .iaEntrada{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .iaEntrada .btn{min-height:48px;padding:10px 16px;flex:none}
 .rForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 4px}
@@ -361,7 +381,7 @@ ul.lista li.bien::after{content:"✓";position:absolute;left:0;top:13px;width:22
     </div>
     <div class="carta" id="cartaLeido" style="display:none"><h2 id="tLeido">Lo que leyó la app</h2><div class="dato" id="leido"></div></div>
     <div class="carta ia" id="cartaIA" hidden>
-      <h2><svg class="i" viewBox="0 0 24 24" style="color:var(--acento)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>Segunda opinión: modelo de lenguaje</h2>
+      <h2><svg class="i" viewBox="0 0 24 24" style="color:var(--acento)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>Agente de IA: segunda opinión</h2>
       <div id="iaCuerpo"></div>
     </div>
     <div class="carta" id="cartaMarcado" hidden><h2>Tu mensaje, revisado</h2>
@@ -461,7 +481,7 @@ body.en-prueba main>section:not(#prueba),body.en-prueba main>.ios{display:none!i
       <div><b>Compara</b>K-NN busca los 5 mensajes más parecidos entre <span id="nBase"></span> ejemplos.</div>
       <div><b>Revisa señales</b>13 reglas en el texto y 9 en los enlaces.</div>
       <div><b>Decide</b>Riesgo = 50 % K-NN + 50 % señales → semáforo.</div>
-      <div><b>Razona (LLM)</b>Un modelo de lenguaje recibe ese análisis, da una segunda opinión y conversa contigo.</div>
+      <div><b>Investiga (agente LLM)</b>Un modelo de lenguaje decide qué herramientas usar (modelo clásico, enlaces, casos parecidos, sitios oficiales), da una segunda opinión y conversa contigo.</div>
     </div>
     <div class="metricas">
       <div><small>Solo K-NN</small><div class="num"><span><b id="mK1">…</b>exactitud</span><span><b id="mK2">…</b>estafas detectadas</span></div></div>

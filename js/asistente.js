@@ -57,6 +57,7 @@
     let lista = (conf.candidatos && conf.candidatos.length) ? conf.candidatos : [conf.modelo];
     try {
       const r = await LLM.generarConRespaldo(conf.clave, lista, contenidos, opciones, (m, tipo) => aviso && aviso(tipo === "reintento" ? "Gemini está saturado; reintentando…" : `Probando con otro modelo: ${m}…`));
+      if (conf.candidatos && r.modelo !== conf.candidatos[0]) conf.candidatos = [r.modelo, ...conf.candidatos.filter(m => m !== r.modelo)];
       return r;
     } catch (e) {
       // Configuraciones antiguas sin lista de respaldo: pedir la lista una vez y reintentar.
@@ -70,11 +71,35 @@
     }
   }
 
+  // ---------- Herramientas del agente ----------
+  const HERR = {
+    revisar_mensaje: ["🧠", "Modelo clásico (K-NN + reglas)"], analizar_enlace: ["🔗", "Analizar enlace"],
+    buscar_casos_parecidos: ["📚", "Casos parecidos"], sitio_oficial: ["🏛️", "Sitio oficial"], plan_si_ya_caiste: ["🆘", "Plan de respuesta"]
+  };
+  const ctxHerr = texto => { const a = window.__app; return { Motor: a.Motor, MODELO: a.MODELO, REGLAS: a.REGLAS, texto, planes: (window.__respuesta || {}).PLANES }; };
+  const argCorto = a => { const v = a.url || a.entidad || a.situacion || (a.texto ? "«" + String(a.texto).slice(0, 40) + (String(a.texto).length > 40 ? "…" : "") + "»" : ""); return v ? " " + esc(v) : ""; };
+  const liPaso = p => `<li><span class="hIc">${(HERR[p.nombre] || ["🔧"])[0]}</span><span><b>${esc((HERR[p.nombre] || ["", p.nombre])[1])}</b>${argCorto(p.args)} → ${esc(p.resumen)}</span></li>`;
+  const esDeClave = e => e && (e.status === 401 || e.status === 403 || (e.status === 400 && /clave/i.test(e.message)) || e.status === 429);
+
+  // El modelo de lenguaje trabaja como agente: decide qué herramientas de la app usar.
+  async function agente(contenidos, ctx, aviso, alPaso) {
+    let usado = conf.modelo;
+    const out = await LLM.ejecutarAgente({
+      contenidos, alPaso,
+      llamarModelo: async (cs, { sinHerramientas }) => {
+        const r = await llamar(cs, { crudo: true, herramientas: LLM.HERRAMIENTAS, sinHerramientas, temperatura: 0.1 }, aviso);
+        usado = r.modelo; return r.texto;
+      },
+      ejecutar: (n, a) => LLM.ejecutarHerramienta(n, a, ctx)
+    });
+    return { ...out, modelo: usado };
+  }
+
   // ---------- Segunda opinión + conversación ----------
-  let ultimo = null, historial = [], cache = new Map(), turno = 0;
+  let ultimo = null, hAgente = [], hSimple = [], ctxActual = null, cache = new Map(), turno = 0;
 
   function iniciar(det) {
-    ultimo = det; historial = [];
+    ultimo = det; hAgente = []; hSimple = [];
     const carta = $("cartaIA"), cuerpo = $("iaCuerpo");
     carta.hidden = false;
     if (!conectado()) { formConexion(cuerpo, () => iniciar(ultimo)); return; }
@@ -86,19 +111,39 @@
     const cuerpo = $("iaCuerpo");
     const { texto: red, cambios } = LLM.redactar(det.texto);
     const tipo = det.r.tipo === "enlace" ? "enlace" : "texto";
-    const prompt = LLM.promptAnalisis(red, det.r, tipo);
-    cuerpo.innerHTML = `<div class="iaCargando"><span class="giro"></span>El modelo de lenguaje está analizando el mensaje…</div>`;
+    ctxActual = ctxHerr(det.texto);
+    cuerpo.innerHTML = `<div class="iaCargando"><span class="giro"></span><span>El agente de IA está investigando el mensaje…</span></div><ol class="iaTraza vivo" id="iaVivo"></ol>`;
+    const aviso = t => { const c = document.querySelector("#iaCuerpo .iaCargando"); if (c && mio === turno) c.lastChild.textContent = t; };
     try {
-      let crudo = cache.get(prompt), usado = conf.modelo;
-      if (!crudo) {
-        const aviso = t => { const c = document.querySelector("#iaCuerpo .iaCargando"); if (c && mio === turno) c.lastChild.textContent = t; };
-        const r = await llamar([{ role: "user", parts: [{ text: prompt }] }], { json: true, temperatura: 0.1 }, aviso);
-        crudo = r.texto; usado = r.modelo; cache.set(prompt, crudo);
+      const clave = tipo + "|" + red;
+      let res = cache.get(clave);
+      if (!res) {
+        const pAg = LLM.promptAgente(red, tipo);
+        try {
+          const out = await agente([{ role: "user", parts: [{ text: pAg }] }], ctxActual, aviso, p => {
+            if (mio !== turno) return;
+            const v = $("iaVivo"); if (v) v.insertAdjacentHTML("beforeend", liPaso(p));
+            aviso(`Usando: ${(HERR[p.nombre] || ["", p.nombre])[1]}…`);
+          });
+          const a = LLM.normalizarAnalisis(LLM.extraerJSON(out.texto));
+          if (!a) throw new Error("No pude entender la conclusión del agente.");
+          res = { a, crudo: out.texto, pasos: out.pasos, hAgente: out.contenidos, prompt: pAg, modelo: out.modelo, modo: "agente" };
+        } catch (e) {
+          if (esDeClave(e) || mio !== turno) throw e;
+          console.warn("Agente con herramientas no disponible; análisis directo:", e);
+          aviso("Analizando de forma directa…");
+          const prompt = LLM.promptAnalisis(red, det.r, tipo);
+          const r = await llamar([{ role: "user", parts: [{ text: prompt }] }], { json: true, temperatura: 0.1 }, aviso);
+          const a = LLM.normalizarAnalisis(LLM.extraerJSON(r.texto));
+          if (!a) throw new Error("No pude entender la respuesta del modelo.");
+          res = { a, crudo: r.texto, pasos: [], hAgente: null, prompt, modelo: r.modelo, modo: "directo" };
+        }
+        cache.set(clave, res);
       }
       if (mio !== turno) return;
-      const a = LLM.normalizarAnalisis(LLM.extraerJSON(crudo));
-      if (!a) throw new Error("No pude entender la respuesta del modelo.");
-      historial = [{ role: "user", parts: [{ text: prompt }] }, { role: "model", parts: [{ text: crudo }] }];
+      const { a, pasos, modelo: usado } = res;
+      hSimple = [{ role: "user", parts: [{ text: res.prompt + "\n\n" + LLM.contextoAnalisis(det.r) }] }, { role: "model", parts: [{ text: res.crudo }] }];
+      hAgente = res.hAgente ? res.hAgente.slice() : null;
       const ok = LLM.coinciden(det.r.nivel, a.veredicto);
       const clase = { ESTAFA: "ROJO", SOSPECHOSO: "AMARILLO", NORMAL: "VERDE", COMPROBANTE: "INFO" }[a.veredicto];
       const resumenCambios = cambios.length ? [...new Set(cambios)].map(c => `${c} ×${cambios.filter(x => x === c).length}`).join(", ") : "ninguno";
@@ -111,6 +156,7 @@
         <p class="iaExp">${fmt(a.explicacion)}</p>
         ${a.pasos.length ? `<ol class="iaPasos">${a.pasos.map(p => `<li>${fmt(p)}</li>`).join("")}</ol>` : ""}
         <div class="iaAcuerdo ${ok ? "si" : "no"}">${ok ? "✓ Coincide con el modelo de aprendizaje automático (K-NN + reglas)." : "⚠ No coincide con el modelo de aprendizaje automático. Cuando dos modelos no coinciden, lo más seguro es verificar por otro medio."}</div>
+        ${pasos.length ? `<div class="iaTrazaCaja"><div class="iaTrazaT">🤖 Cómo investigó el agente · ${pasos.length} ${pasos.length === 1 ? "herramienta" : "herramientas"}</div><ol class="iaTraza">${pasos.map(liPaso).join("")}</ol><p class="mini">El modelo de lenguaje eligió estas herramientas por su cuenta; la app las ejecutó en tu navegador.</p></div>` : `<p class="mini">Análisis directo (sin herramientas).</p>`}
         <details class="iaDet"><summary>Lo que se envió al modelo (datos ocultos: ${esc(resumenCambios)})</summary><div class="dato">${esc(red)}</div><p class="mini">Modelo: ${esc(usado)} · <a href="#" id="iaDesc">Desconectar IA</a></p></details>
         <div class="iaChat" id="iaChat"></div>
         <div class="chips" id="iaRapidas">${rapidas(det.r).map(q => `<button class="chip">${esc(q)}</button>`).join("")}</div>
@@ -119,7 +165,7 @@
       document.querySelectorAll("#iaRapidas .chip").forEach(b => b.onclick = () => preguntar(b.textContent));
       $("iaEnviar").onclick = () => preguntar($("iaPregunta").value);
       $("iaPregunta").onkeydown = e => { if (e.key === "Enter") preguntar($("iaPregunta").value); };
-      window.dispatchEvent(new CustomEvent("es:ia", { detail: { analisis: a, coincide: ok } }));
+      window.dispatchEvent(new CustomEvent("es:ia", { detail: { analisis: a, coincide: ok, pasos } }));
     } catch (e) {
       if (mio !== turno) return;
       cuerpo.innerHTML = `<p class="iaError">❌ ${esc(e.message)}</p><div class="fila"><button class="btn sec" id="iaReint">Reintentar</button><button class="btn sec" id="iaDesc2">Cambiar clave</button></div>`;
@@ -129,9 +175,9 @@
   }
 
   function rapidas(r) {
-    if (r.nivel === "INFO") return ["¿Cómo verifico que me pagaron?", "¿Qué hago si el pago no aparece?", "Explícaselo a mi abuelita"];
-    if (r.nivel === "VERDE") return ["¿Por qué parece normal?", "¿Qué señales debería vigilar?", "Explícaselo a mi abuelita"];
-    return ["¿Qué hago si ya pagué o respondí?", "Explícaselo a mi abuelita", "Escribe un aviso para mi familia", "¿Por qué es estafa?"];
+    if (r.nivel === "INFO") return ["¿Cómo verifico que me pagaron?", "¿Qué hago si el pago no aparece?", "Explícaselo a mi abuelita", "Explícalo en quechua"];
+    if (r.nivel === "VERDE") return ["¿Por qué parece normal?", "¿Qué señales debería vigilar?", "Explícaselo a mi abuelita", "Explícalo en quechua"];
+    return ["¿Qué hago si ya pagué o respondí?", "Explícaselo a mi abuelita", "Explícalo en quechua", "Explícalo en aimara", "Escribe un aviso para mi familia", "¿Por qué es estafa?"];
   }
 
   async function preguntar(q) {
@@ -141,16 +187,86 @@
     $("iaPregunta").value = "";
     chat.insertAdjacentHTML("beforeend", `<div class="burb yo">${esc(qRed)}</div><div class="burb ia" id="iaPend"><span class="giro"></span></div>`);
     $("iaEnviar").disabled = true;
-    historial.push({ role: "user", parts: [{ text: qRed + "\n\n(Responde en texto simple, sin JSON, en máximo 120 palabras.)" }] });
+    const lengua = /quechua|aimara|aymara/i.test(q);
+    const pide = { role: "user", parts: [{ text: qRed + "\n\n(Responde en texto simple, sin JSON, en máximo " + (lengua ? 160 : 120) + " palabras. Usa herramientas solo si te ayudan a comprobar algo.)" }] };
+    let resp = null, pasos = [];
     try {
-      const resp = (await llamar(historial, { temperatura: 0.4 })).texto;
-      historial.push({ role: "model", parts: [{ text: resp }] });
-      $("iaPend").outerHTML = `<div class="burb ia">${fmt(resp)}</div>`;
+      if (hAgente) {
+        try {
+          const out = await agente([...hAgente, pide], ctxActual, null, () => { });
+          resp = out.texto; pasos = out.pasos; hAgente = out.contenidos;
+        } catch (e) { if (esDeClave(e)) throw e; console.warn("Chat sin herramientas:", e); hAgente = null; }
+      }
+      if (resp === null) resp = (await llamar([...hSimple, pide], { temperatura: 0.4 })).texto;
+      hSimple.push(pide, { role: "model", parts: [{ text: resp }] });
+      const usadas = pasos.length ? `<div class="burbHerr">🔧 Usó: ${pasos.map(p => esc((HERR[p.nombre] || ["", p.nombre])[1]) + argCorto(p.args) + " → " + esc(p.resumen)).join(" · ")}</div>` : "";
+      const nota = lengua ? `<div class="burbHerr">⚠ Traducción automática: puede tener errores. Pide a un hablante que la revise.</div>` : "";
+      $("iaPend").outerHTML = `<div class="burb ia">${fmt(resp)}${usadas}${nota}</div>`;
     } catch (e) {
-      historial.pop();
       $("iaPend").outerHTML = `<div class="burb ia err">❌ ${esc(e.message)}</div>`;
     }
     $("iaEnviar").disabled = false;
+  }
+
+  // ---------- Audios de WhatsApp (multimodal): el modelo de lenguaje transcribe la nota de voz ----------
+  let audioPendiente = null;
+  function prepararAudio() {
+    const inp = $("fileAud"); if (!inp) return;
+    inp.addEventListener("change", e => {
+      const f = e.target.files[0]; e.target.value = "";
+      if (!f) return;
+      const mime = LLM.mimeAudio(f.name, f.type);
+      if (!mime) { $("estadoOCR").textContent = "Ese archivo no parece un audio. Usa una nota de voz (.opus, .ogg, .m4a, .mp3 o .wav)."; return; }
+      if (f.size > 14 * 1024 * 1024) { $("estadoOCR").textContent = "El audio es muy largo (máximo 14 MB)."; return; }
+      audioPendiente = { f, mime };
+      pedirPermisoAudio();
+    });
+    const ej = $("ejAudio");
+    if (ej) ej.onclick = async () => {
+      try {
+        const b = await (await fetch("datos/audio_ejemplo.mp3")).blob();
+        audioPendiente = { f: new File([b], "audio_ejemplo_llamada_banco.mp3", { type: "audio/mpeg" }), mime: "audio/mp3" };
+        pedirPermisoAudio();
+        $("audCon").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (e) { $("estadoOCR").textContent = "No se pudo cargar el audio de ejemplo."; }
+    };
+  }
+  function pedirPermisoAudio() {
+    const caja = $("audCon");
+    if (!conectado()) {
+      formConexion(caja, () => pedirPermisoAudio());
+      caja.insertAdjacentHTML("afterbegin", `<p class="mini"><b>Para revisar audios</b> la app usa el modelo de lenguaje (Gemini), que entiende voz.</p>`);
+      return;
+    }
+    if (audioPendiente.url) URL.revokeObjectURL(audioPendiente.url);
+    audioPendiente.url = URL.createObjectURL(audioPendiente.f);
+    caja.innerHTML = `<div class="audAviso"><p>🎙️ <b>${esc(audioPendiente.f.name)}</b></p><audio controls preload="metadata" src="${audioPendiente.url}"></audio>
+      <p class="mini">El audio se enviará a Google para transcribirlo. En un audio no se pueden ocultar los datos personales: no envíes audios donde se digan claves o números de tarjeta.</p>
+      <div class="fila"><button class="btn primario" id="audSi">Transcribir y analizar</button><button class="btn sec" id="audNo">Cancelar</button></div></div>`;
+    $("audNo").onclick = () => { caja.innerHTML = ""; audioPendiente = null; };
+    $("audSi").onclick = transcribir;
+  }
+  const aBase64 = f => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = mal; r.readAsDataURL(f); });
+  async function transcribir() {
+    const caja = $("audCon"), { f, mime } = audioPendiente;
+    caja.innerHTML = `<div class="iaCargando"><span class="giro"></span><span>El modelo de lenguaje está escuchando el audio…</span></div>`;
+    try {
+      const datos = await aBase64(f);
+      const r = await llamar([{ role: "user", parts: [{ inlineData: { mimeType: mime, data: datos } }, { text: LLM.PROMPT_AUDIO }] }], { json: true, temperatura: 0, maxTokens: 2048 },
+        t => { const c = caja.querySelector(".iaCargando"); if (c) c.lastChild.textContent = t; });
+      const o = LLM.extraerJSON(r.texto) || {};
+      const texto = String(o.transcripcion || "").trim();
+      if (!texto || o.audible === false) throw new Error("No se entendió lo que dice el audio. Prueba con otro audio o escribe el mensaje.");
+      caja.innerHTML = "";
+      $("msg").value = texto;
+      $("estadoOCR").textContent = "✓ Audio transcrito por el modelo de lenguaje" + (o.idioma && !/espa/i.test(o.idioma) ? ` (idioma: ${o.idioma})` : "") + ". Revísalo y corrígelo si hace falta.";
+      const a = window.__app;
+      a.mostrar(a.Motor.agenteTexto(a.MODELO, a.REGLAS, texto), { leido: texto, tLeido: "Transcripción del audio (modelo de lenguaje)" });
+    } catch (e) {
+      caja.innerHTML = `<p class="iaError">❌ ${esc(e.message)}</p><div class="fila"><button class="btn sec" id="audRe">Reintentar</button></div>`;
+      $("audRe").onclick = transcribir;
+    }
+    audioPendiente = audioPendiente && { ...audioPendiente };
   }
 
   // ---------- Evaluación: modelo clásico vs modelo de lenguaje (mismos 30 mensajes nuevos) ----------
@@ -210,6 +326,7 @@
   window.addEventListener("es:analisis", e => iniciar(e.detail));
   document.addEventListener("DOMContentLoaded", () => {
     pintarEstadoGlobal();
+    prepararAudio();
     $("iaChip").onclick = () => { $("como").scrollIntoView({ behavior: "smooth" }); };
     pintarEval();
   });

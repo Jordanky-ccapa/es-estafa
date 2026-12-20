@@ -253,3 +253,69 @@ describe("Tolerancia a fallos del modelo de lenguaje", () => {
     global.fetch = original;
   });
 });
+
+describe("Agente con herramientas (function calling)", () => {
+  const planes = { dinero: [["Ahora mismo", "Llama a tu banco."], ["Hoy", "Denuncia al 105."]] };
+  const ctx = { Motor, MODELO, REGLAS, planes, texto: "Hola ma, este es mi nuevo número 987654321, no me llames, yapéame 300 soles urgente" };
+  test("declara 5 herramientas con nombre, descripción y parámetros", () => {
+    assert.equal(LLM.HERRAMIENTAS.length, 5);
+    for (const h of LLM.HERRAMIENTAS) { assert.match(h.name, /^[a-z_]+$/); assert.ok(h.description.length > 20); assert.equal(h.parameters.type, "OBJECT"); }
+  });
+  test("revisar_mensaje usa el texto original local y no lo devuelve", () => {
+    const r = LLM.ejecutarHerramienta("revisar_mensaje", {}, ctx);
+    assert.equal(r.resultado.nivel, "probable estafa");
+    assert.ok(!JSON.stringify(r.resultado).includes("987654321"), "no debe filtrar el teléfono");
+  });
+  test("analizar_enlace detecta la imitación de una marca", () => {
+    const r = LLM.ejecutarHerramienta("analizar_enlace", { url: "https://www.viabcpp.com/login" }, ctx);
+    assert.equal(r.resultado.nivel, "peligroso");
+  });
+  test("buscar_casos_parecidos devuelve casos etiquetados del conjunto de datos", () => {
+    const r = LLM.ejecutarHerramienta("buscar_casos_parecidos", { cantidad: 3 }, ctx);
+    assert.equal(r.resultado.casos.length, 3);
+    assert.ok(r.resultado.casos.every(c => ["estafa", "normal"].includes(c.tipo)));
+  });
+  test("sitio_oficial responde con datos de la app y no inventa", () => {
+    assert.deepEqual(LLM.ejecutarHerramienta("sitio_oficial", { entidad: "BCP" }, ctx).resultado.dominios_oficiales, ["viabcp.com", "bcp.com.pe"]);
+    assert.equal(LLM.ejecutarHerramienta("sitio_oficial", { entidad: "Banco Inventado XYZ" }, ctx).resultado.encontrado, false);
+  });
+  test("plan_si_ya_caiste y herramientas desconocidas", () => {
+    assert.equal(LLM.ejecutarHerramienta("plan_si_ya_caiste", { situacion: "dinero" }, ctx).resultado.pasos.length, 2);
+    assert.ok(LLM.ejecutarHerramienta("borrar_todo", {}, ctx).resultado.error);
+  });
+  test("el bucle del agente ejecuta las herramientas que pide el modelo y devuelve su conclusión", async () => {
+    const vistos = [];
+    const guion = [
+      { role: "model", parts: [{ functionCall: { name: "revisar_mensaje", args: {} }, thoughtSignature: "abc" }, { functionCall: { name: "analizar_enlace", args: { url: "bit.ly/x" } } }] },
+      { role: "model", parts: [{ text: '{"veredicto":"ESTAFA","tactica":"falso familiar","confianza":95,"explicacion":"x","pasos":[],"coincide_con_modelo":true}' }] }
+    ];
+    let n = 0;
+    const out = await LLM.ejecutarAgente({
+      contenidos: [{ role: "user", parts: [{ text: "investiga" }] }],
+      llamarModelo: async (cs) => { vistos.push(cs.length); return guion[n++]; },
+      ejecutar: (nom, a) => LLM.ejecutarHerramienta(nom, a, ctx)
+    });
+    assert.deepEqual(out.pasos.map(p => p.nombre), ["revisar_mensaje", "analizar_enlace"]);
+    assert.deepEqual(vistos, [1, 3], "la segunda llamada incluye la petición del modelo y las respuestas de las herramientas");
+    assert.equal(out.contenidos[1].parts[0].thoughtSignature, "abc", "conserva la firma del modelo");
+    assert.equal(out.contenidos[2].parts.length, 2);
+    assert.equal(LLM.normalizarAnalisis(LLM.extraerJSON(out.texto)).veredicto, "ESTAFA");
+  });
+  test("el agente se detiene: en la última vuelta prohíbe herramientas", async () => {
+    const modos = [];
+    await LLM.ejecutarAgente({
+      contenidos: [], maxPasos: 2, ejecutar: () => ({ resultado: {}, resumen: "" }),
+      llamarModelo: async (cs, { sinHerramientas }) => { modos.push(sinHerramientas); return sinHerramientas ? { parts: [{ text: "fin" }] } : { parts: [{ functionCall: { name: "revisar_mensaje", args: {} } }] }; }
+    });
+    assert.deepEqual(modos, [false, false, true]);
+  });
+});
+
+describe("Audios de WhatsApp", () => {
+  test("reconoce el tipo de audio aunque el navegador no lo diga", () => {
+    assert.equal(LLM.mimeAudio("PTT-20261220-WA0003.opus", ""), "audio/ogg");
+    assert.equal(LLM.mimeAudio("nota.m4a", "audio/x-m4a"), "audio/aac");
+    assert.equal(LLM.mimeAudio("a.mp3", "audio/mpeg"), "audio/mp3");
+    assert.equal(LLM.mimeAudio("foto.jpg", "image/jpeg"), null);
+  });
+});
